@@ -1,0 +1,2315 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Playmaker PGS · v2</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Inter:wght@400;500;600;700;800&display=swap");
+
+      /* ─────────────── RESET ─────────────── */
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+      /* ─────────────── TOKENS ─────────────── */
+      :root {
+        --bg:        #F1F5F9;
+        --bg2:       #FFFFFF;
+        --bg3:       #F8FAFC;
+        --bg4:       #EEF2F7;
+        --bg5:       #CBD5E1;
+        --text:      #0F172A;
+        --text2:     #475569;
+        --text3:     #94A3B8;
+        --border:    #E2E8F0;
+        --border2:   #CBD5E1;
+
+        /* brand */
+        --brand:     #E63946;
+        --brand-dim: #FFF1F2;
+        --brand-lt:  #FECDD3;
+
+        /* semantic */
+        --blue:      #2563EB;
+        --blue-dim:  #EFF6FF;
+        --blue-lt:   #DBEAFE;
+        --green:     #16A34A;
+        --green-dim: #F0FDF4;
+        --green-lt:  #DCFCE7;
+        --amber:     #D97706;
+        --amber-dim: #FFFBEB;
+        --amber-lt:  #FEF3C7;
+        --red:       #DC2626;
+        --red-dim:   #FEF2F2;
+        --red-lt:    #FEE2E2;
+        --purple:    #7C3AED;
+        --purple-lt: #EDE9FE;
+        --teal:      #0D9488;
+        --teal-lt:   #CCFBF1;
+        --coral:     #EA580C;
+        --coral-lt:  #FFEDD5;
+        --cyan:      #0891B2;
+        --cyan-lt:   #E0F2FE;
+        --lime:      #65A30D;
+        --lime-lt:   #ECFDF5;
+
+        --mono: "IBM Plex Mono", monospace;
+        --sans: "Inter", sans-serif;
+
+        --radius-sm: 6px;
+        --radius:    8px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+
+        --shadow-sm: 0 1px 3px rgba(15,23,42,.06), 0 1px 2px rgba(15,23,42,.04);
+        --shadow:    0 4px 12px rgba(15,23,42,.08), 0 1px 4px rgba(15,23,42,.04);
+        --shadow-lg: 0 20px 60px rgba(15,23,42,.12), 0 4px 12px rgba(15,23,42,.06);
+      }
+
+      body.dark {
+        --bg:        #020617;
+        --bg2:       #0F172A;
+        --bg3:       #111827;
+        --bg4:       #1E293B;
+        --bg5:       #334155;
+        --text:      #F1F5F9;
+        --text2:     #CBD5E1;
+        --text3:     #64748B;
+        --border:    #1E293B;
+        --border2:   #334155;
+        --brand-dim: #1F0608;
+        --brand-lt:  #7F1D1D;
+        --blue-dim:  #172554;
+        --blue-lt:   #1E40AF;
+        --green-dim: #052E16;
+        --green-lt:  #166534;
+        --amber-dim: #451A03;
+        --amber-lt:  #92400E;
+        --red-dim:   #450A0A;
+        --red-lt:    #991B1B;
+        --purple-lt: #3B0764;
+        --teal-lt:   #134E4A;
+        --coral-lt:  #7C2D12;
+        --cyan-lt:   #0C4A6E;
+        --lime-lt:   #14532D;
+        --shadow-sm: 0 1px 3px rgba(0,0,0,.3);
+        --shadow:    0 4px 12px rgba(0,0,0,.4);
+        --shadow-lg: 0 20px 60px rgba(0,0,0,.5);
+      }
+
+      /* ─────────────── BASE ─────────────── */
+      html, body { height: 100%; font-family: var(--sans); background: var(--bg); color: var(--text); font-size: 13px; line-height: 1.5; }
+      .app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+      /* ─────────────── TOPBAR ─────────────── */
+      .topbar {
+        height: 50px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 0;
+        padding: 0 16px;
+        flex-shrink: 0;
+        position: relative;
+        z-index: 50;
+        box-shadow: var(--shadow-sm);
+      }
+      .logo {
+        font-family: var(--mono);
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: 0.02em;
+        color: var(--brand);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding-right: 16px;
+        border-right: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .logo-sub {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text3);
+        letter-spacing: 0.08em;
+      }
+      .nav { display: flex; gap: 2px; margin-left: 12px; }
+      .nav-btn {
+        padding: 6px 14px;
+        border-radius: var(--radius-sm);
+        border: none;
+        background: none;
+        color: var(--text2);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all .15s;
+        font-family: var(--sans);
+        position: relative;
+      }
+      .nav-btn:hover { background: var(--bg4); color: var(--text); }
+      .nav-btn.active { background: var(--brand-dim); color: var(--brand); font-weight: 700; }
+      .nav-btn .badge-dot {
+        position: absolute;
+        top: 5px; right: 8px;
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: var(--brand);
+      }
+      .topbar-right {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .sync-badge {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-family: var(--mono);
+        font-size: 10px;
+        color: var(--text3);
+        padding: 5px 10px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+      .sync-dot {
+        width: 7px; height: 7px;
+        border-radius: 50%;
+        background: var(--text3);
+        flex-shrink: 0;
+        transition: background .3s;
+      }
+      .sync-dot.ok { background: var(--green); animation: pulse 2s infinite; }
+      .sync-dot.err { background: var(--red); }
+      .sync-dot.loading { background: var(--amber); animation: blink 1s infinite; }
+      @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(22,163,74,.4)} 50%{box-shadow:0 0 0 4px rgba(22,163,74,0)} }
+      @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+      .btn-icon {
+        width: 32px; height: 32px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--bg3);
+        color: var(--text2);
+        font-size: 14px;
+        cursor: pointer;
+        transition: all .15s;
+      }
+      .btn-icon:hover { background: var(--bg4); color: var(--text); }
+
+      /* ─────────────── PAGES ─────────────── */
+      .pages { flex: 1; overflow: hidden; }
+      .page { display: none; height: 100%; overflow: hidden; }
+      .page.active { display: flex; }
+
+      /* ─────────────── ASSIGN PAGE ─────────────── */
+      .assign-page { display: flex; height: 100%; }
+
+      /* Left panel */
+      .ap-left {
+        width: 300px;
+        flex-shrink: 0;
+        background: var(--bg2);
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .ap-left-scroll { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+
+      /* Summary mini row */
+      .ap-summary {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .ap-stat {
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 12px;
+      }
+      .ap-stat.blue { background: var(--blue-dim); border-color: var(--blue-lt); }
+      .ap-stat.green { background: var(--green-dim); border-color: var(--green-lt); }
+      .ap-stat-label { font-family: var(--mono); font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
+      .ap-stat-val { font-family: var(--mono); font-size: 22px; font-weight: 700; line-height: 1; }
+      .ap-stat.blue .ap-stat-val { color: var(--blue); }
+      .ap-stat.green .ap-stat-val { color: var(--green); }
+
+      /* Panel sections */
+      .panel-sec {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .panel-sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        background: var(--bg3);
+        border-bottom: 1px solid var(--border);
+      }
+      .panel-sec-title {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        color: var(--text2);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .panel-sec-body { padding: 10px 12px; }
+
+      /* Picker input */
+      .picker-inp-row { display: flex; gap: 6px; }
+      .inp {
+        flex: 1;
+        padding: 7px 10px;
+        background: var(--bg3);
+        border: 1px solid var(--border2);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-size: 12px;
+        outline: none;
+        font-family: var(--mono);
+        transition: border-color .15s, box-shadow .15s;
+      }
+      .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 2px #2563EB22; }
+      .picker-textarea { min-height: 52px; max-height: 100px; resize: vertical; line-height: 1.5; }
+
+      .btn-add {
+        width: 34px; height: 34px;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: var(--radius-sm);
+        background: var(--blue);
+        border: none;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: opacity .15s;
+        align-self: flex-start;
+      }
+      .btn-add:hover { opacity: .85; }
+
+      .tags { display: flex; flex-wrap: wrap; gap: 4px; min-height: 4px; }
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-family: var(--mono);
+        border: 1px solid transparent;
+        max-width: 200px;
+      }
+      .tag span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .tag-x { cursor: pointer; opacity: .5; font-size: 14px; flex-shrink: 0; }
+      .tag-x:hover { opacity: 1; }
+      .picker-ct { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 6px; }
+
+      /* Target input */
+      .target-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        font-size: 12px;
+        color: var(--text2);
+      }
+      .target-row input {
+        width: 96px;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border2);
+        font-family: var(--mono);
+        font-size: 14px;
+        font-weight: 700;
+        text-align: right;
+        background: var(--bg3);
+        color: var(--text);
+        outline: none;
+        transition: border-color .15s;
+      }
+      .target-row input:focus { border-color: var(--blue); }
+
+      /* Chip filters */
+      .chip-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .chip-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; }
+      .chip-flex { display: flex; flex-wrap: wrap; gap: 5px; max-height: 88px; overflow-y: auto; }
+
+      .chip {
+        padding: 4px 8px;
+        border-radius: 20px;
+        border: 1px solid var(--border2);
+        background: var(--bg3);
+        color: var(--text3);
+        font-size: 10px;
+        cursor: pointer;
+        transition: all .2s;
+        font-family: var(--mono);
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .chip:hover { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+      .chip.on { font-weight: 600; }
+      .chip.dyn-wave.on,
+      .chip.dyn-type.on,
+      .chip.zon.on {
+        background: var(--dyn-color, var(--blue));
+        border-color: var(--dyn-color, var(--blue));
+        color: #fff;
+      }
+
+      /* Zone filter row actions */
+      .zone-filter-actions { display: flex; gap: 6px; }
+      .btn-link {
+        background: none; border: none; cursor: pointer;
+        font-family: var(--mono); font-size: 10px; padding: 0;
+        transition: opacity .15s;
+      }
+      .btn-link.blue { color: var(--blue); }
+      .btn-link.red { color: var(--red); }
+      .btn-link:hover { opacity: .7; }
+
+      /* Counter highlight */
+      .counter-box {
+        background: linear-gradient(135deg, var(--blue-dim), #EFF6FF);
+        border: 1px solid var(--blue-lt);
+        border-radius: var(--radius);
+        padding: 12px;
+        text-align: center;
+      }
+      .counter-big { font-family: var(--mono); font-size: 32px; font-weight: 800; color: var(--blue); line-height: 1; }
+      .counter-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+      /* Action buttons */
+      .btn-primary {
+        width: 100%;
+        padding: 12px;
+        border-radius: var(--radius);
+        border: none;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all .2s;
+        font-family: var(--mono);
+        letter-spacing: .02em;
+      }
+      .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.15); }
+      .btn-primary:active { transform: scale(.98); }
+      .btn-primary.green { background: var(--green); box-shadow: 0 2px 8px rgba(22,163,74,.2); }
+      .btn-primary.purple { background: linear-gradient(135deg, var(--purple), var(--blue)); box-shadow: 0 2px 8px rgba(124,58,237,.2); }
+      .btn-secondary {
+        width: 100%;
+        padding: 9px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border2);
+        background: var(--bg3);
+        color: var(--text2);
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: all .15s;
+        font-family: var(--mono);
+      }
+      .btn-secondary:hover { background: var(--bg4); color: var(--text); }
+
+      /* Action group */
+      .action-group { display: flex; flex-direction: column; gap: 7px; }
+
+      /* Right panel */
+      .ap-right { flex: 1; overflow-y: auto; padding: 14px; min-width: 0; background: var(--bg); }
+
+      /* Empty state */
+      .empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 240px;
+        color: var(--text3);
+        gap: 12px;
+        padding: 2rem;
+      }
+      .empty-icon { font-size: 48px; opacity: .25; }
+      .empty-txt { font-family: var(--mono); font-size: 12px; text-align: center; line-height: 1.7; color: var(--text3); }
+
+      /* Skeleton */
+      .skel {
+        background: linear-gradient(90deg, var(--bg4) 25%, var(--bg3) 50%, var(--bg4) 75%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+        border-radius: 4px;
+      }
+      @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+      /* ─────────────── ZONE PLANNER ─────────────── */
+      .zone-planner-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        margin-bottom: 12px;
+        box-shadow: var(--shadow-sm);
+      }
+      .zone-planner-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .zone-planner-title { font-size: 12px; font-weight: 800; color: var(--text); text-transform: uppercase; letter-spacing: .04em; }
+      .zone-planner-sub { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 3px; line-height: 1.5; }
+      .zone-planner-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        gap: 10px;
+      }
+      .zone-plan {
+        border: 1px solid var(--border);
+        background: var(--bg3);
+        border-radius: var(--radius);
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        transition: box-shadow .2s;
+      }
+      .zone-plan:hover { box-shadow: var(--shadow); }
+      .zone-plan.chamber { border-color: #FCD34D; background: var(--amber-dim); }
+      .zone-plan.ambient { border-color: #93C5FD; background: var(--blue-dim); }
+      .zone-plan.glassdoor { border-color: #5EEAD4; background: var(--teal-lt); }
+      .zone-plan-top { display: flex; align-items: flex-start; justify-content: space-between; }
+      .zone-plan-name { font-family: var(--mono); font-size: 16px; font-weight: 800; color: var(--text); }
+      .zone-plan-group { font-family: var(--mono); font-size: 9px; color: var(--text2); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+      .zone-plan-target { font-family: var(--mono); font-size: 10px; color: var(--text2); text-align: right; }
+      .zone-plan-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+      .zone-plan-metric { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 8px; }
+      .zone-plan-mlabel { font-family: var(--mono); font-size: 8px; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 2px; }
+      .zone-plan-mval { font-family: var(--mono); font-size: 14px; font-weight: 800; color: var(--text); }
+      .zone-plan-bar { height: 5px; border-radius: 999px; background: var(--bg4); overflow: hidden; }
+      .zone-plan-bar-fill { height: 5px; border-radius: 999px; transition: width .4s ease; }
+      .zone-plan-actions { display: flex; gap: 5px; }
+      .zone-plan-btn {
+        flex: 1;
+        border: 1px solid var(--border2);
+        background: var(--bg2);
+        color: var(--text2);
+        border-radius: var(--radius-sm);
+        padding: 5px 8px;
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all .15s;
+        text-transform: uppercase;
+        letter-spacing: .04em;
+      }
+      .zone-plan-btn:hover { background: var(--blue-lt); border-color: #93C5FD; color: var(--blue); }
+
+      /* ─────────────── PICKER CARDS ─────────────── */
+      .picker-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        margin-bottom: 8px;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow .2s;
+      }
+      .picker-card:hover { box-shadow: var(--shadow); }
+      .pc-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: background .15s;
+      }
+      .pc-head:hover { background: var(--bg3); }
+      .pc-av {
+        width: 36px; height: 36px;
+        border-radius: 10px;
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800;
+        font-size: 12px;
+        font-family: var(--mono);
+        flex-shrink: 0;
+      }
+      .pc-info { flex: 1; min-width: 0; }
+      .pc-name { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .pc-meta { font-family: var(--mono); font-size: 10px; color: var(--text2); margin-top: 2px; }
+      .pc-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+      .pc-qty { font-family: var(--mono); font-size: 18px; font-weight: 800; }
+      .pc-pct { font-size: 10px; font-family: var(--mono); font-weight: 600; }
+      .chevron { font-size: 10px; color: var(--text3); transition: transform .2s; }
+      .picker-card.open .chevron { transform: rotate(180deg); }
+      .pc-bar { padding: 0 14px 8px; display: flex; align-items: center; gap: 8px; }
+      .bar-bg { flex: 1; background: var(--bg4); border-radius: 2px; height: 3px; overflow: hidden; }
+      .bar-fg { height: 3px; border-radius: 2px; transition: width .5s; }
+      .bar-lbl { font-family: var(--mono); font-size: 9px; color: var(--text3); min-width: 100px; text-align: right; }
+      .pc-detail { display: none; border-top: 1px solid var(--border); }
+      .picker-card.open .pc-detail { display: block; }
+
+      /* ─────────────── BADGES ─────────────── */
+      .badge {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 5px;
+        font-size: 10px;
+        font-weight: 700;
+        font-family: var(--mono);
+        white-space: nowrap;
+        border: 1px solid transparent;
+      }
+      .badge.s-new   { background: var(--blue-lt);   color: #1D4ED8; border-color: #93C5FD; }
+      .badge.s-prog  { background: var(--amber-lt);  color: #B45309; border-color: #FCD34D; }
+      .badge.s-done  { background: var(--green-lt);  color: #15803D; border-color: #86EFAC; }
+      .badge.s-del   { background: var(--purple-lt); color: #6D28D9; border-color: #C4B5FD; }
+      .badge.s-oth   { background: var(--bg4);       color: var(--text3); border-color: var(--border2); }
+      .badge.drop1   { background: var(--purple-lt); color: #6D28D9; border-color: #C4B5FD; }
+      .badge.drop2   { background: var(--teal-lt);   color: #0F766E; border-color: #5EEAD4; }
+      .badge.drop3   { background: var(--coral-lt);  color: #C2410C; border-color: #FDBA74; }
+      .badge.drop4   { background: var(--blue-lt);   color: #1D4ED8; border-color: #93C5FD; }
+      .badge.oth     { background: var(--bg4);       color: var(--text3); border-color: var(--border2); }
+      .badge.wave-dyn { border: 1px solid transparent; }
+      .badge.zone-b  { background: var(--blue-lt); color: #1D4ED8; border-color: #93C5FD; }
+      .badge.locked  { background: var(--amber-lt); color: #B45309; border-color: #FCD34D; }
+      .badge.forced  { background: var(--red-lt); color: var(--red); border-color: #FCA5A5; }
+
+      /* ─────────────── DATA SO PAGE ─────────────── */
+      .so-page { flex-direction: column; }
+      .toolbar {
+        padding: 10px 14px;
+        background: var(--bg2);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+      .search {
+        padding: 7px 11px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-size: 12px;
+        outline: none;
+        width: 220px;
+        font-family: var(--mono);
+        transition: border-color .15s;
+      }
+      .search:focus { border-color: var(--blue); }
+      .pill {
+        padding: 5px 11px;
+        border-radius: 20px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        color: var(--text2);
+        font-size: 11px;
+        cursor: pointer;
+        font-family: var(--mono);
+        transition: all .15s;
+        white-space: nowrap;
+      }
+      .pill:hover { border-color: var(--border2); }
+      .pill.on { background: var(--blue-lt); border-color: #93C5FD; color: #1D4ED8; font-weight: 700; }
+      .tbl-ct { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--text3); }
+      .sf-select {
+        padding: 5px 9px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border2);
+        background: var(--bg2);
+        color: var(--text);
+        font-size: 11px;
+        font-family: var(--mono);
+        outline: none;
+        cursor: pointer;
+      }
+      .tbl-wrap { flex: 1; overflow: auto; }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      thead { position: sticky; top: 0; z-index: 5; }
+      th {
+        text-align: left;
+        padding: 7px 12px;
+        font-family: var(--mono);
+        font-size: 9px;
+        font-weight: 700;
+        color: var(--text3);
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        background: var(--bg3);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+        user-select: none;
+      }
+      th.sortable { cursor: pointer; }
+      th.sortable:hover { color: var(--text2); }
+      td {
+        padding: 7px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+      tr:nth-child(even) td { background: var(--bg3); }
+      tr:hover td { background: var(--blue-dim) !important; }
+      .mono { font-family: var(--mono); font-size: 11px; color: var(--text2); }
+
+      /* ─────────────── DASHBOARD PAGE ─────────────── */
+      .dash-page { flex-direction: column; overflow-y: auto; }
+      .dash-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+      .dash-controls {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        box-shadow: var(--shadow-sm);
+      }
+      .dash-ctrl-label { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; }
+
+      /* KPI row */
+      .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+      @media (max-width: 1200px) { .kpi-row { grid-template-columns: repeat(3, 1fr); } }
+      @media (max-width: 800px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+      .kpi {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: box-shadow .2s;
+      }
+      .kpi:hover { box-shadow: var(--shadow); }
+      .kpi-label { font-family: var(--mono); font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 5px; }
+      .kpi-val { font-family: var(--mono); font-size: 26px; font-weight: 800; color: var(--text); line-height: 1.1; }
+      .kpi-sub { font-size: 10px; color: var(--text2); margin-top: 3px; }
+
+      /* Charts row */
+      .charts-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      @media (max-width: 1400px) { .charts-row { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 800px) { .charts-row { grid-template-columns: 1fr; } }
+      .chart-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        box-shadow: var(--shadow-sm);
+      }
+      .chart-title { font-size: 11px; font-weight: 600; color: var(--text2); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+      .chart-wrap { position: relative; height: 180px; }
+
+      /* Tactical row */
+      .tactical-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+      @media (max-width: 1200px) { .tactical-row { grid-template-columns: repeat(3, 1fr); } }
+      .tactical-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        box-shadow: var(--shadow-sm);
+      }
+      .tactical-label { font-family: var(--mono); font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 4px; }
+      .tactical-val { font-family: var(--mono); font-size: 22px; font-weight: 800; color: var(--text); line-height: 1.1; }
+      .tactical-sub { font-size: 10px; color: var(--text2); margin-top: 2px; }
+
+      /* Status monitor */
+      .status-monitor-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        box-shadow: var(--shadow-sm);
+      }
+      .status-monitor-head {
+        display: flex; align-items: flex-start; justify-content: space-between;
+        gap: 12px; margin-bottom: 10px; flex-wrap: wrap;
+      }
+      .status-monitor-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+      .status-monitor-sub { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+      .status-mini-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 10px; }
+      @media (max-width: 1100px) { .status-mini-row { grid-template-columns: repeat(2, 1fr); } }
+      .status-mini-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; background: var(--bg3); }
+      .status-mini-label { font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; color: var(--text3); margin-bottom: 4px; }
+      .status-mini-val { font-family: var(--mono); font-size: 22px; font-weight: 900; color: var(--text); }
+      .status-mini-sub { font-size: 10px; color: var(--text2); margin-top: 2px; }
+      .status-tbl-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); }
+      .status-tbl { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 600px; }
+      .status-tbl th { background: var(--bg3); color: var(--text3); font-family: var(--mono); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+      .status-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      .status-tbl tr:hover td { background: var(--blue-dim) !important; }
+      .status-bar-bg { width: 100%; height: 6px; background: var(--bg4); border-radius: 999px; overflow: hidden; }
+      .status-bar-fg { height: 6px; background: var(--blue); border-radius: 999px; transition: width .4s; }
+      .status-name-btn { border: none; background: transparent; color: var(--blue); font-family: var(--mono); font-weight: 800; font-size: 11px; cursor: pointer; padding: 0; }
+      .status-name-btn:hover { text-decoration: underline; }
+
+      /* Picker Progress */
+      .picker-progress-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        box-shadow: var(--shadow-sm);
+      }
+      .pp-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+      .pp-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+      .pp-sub { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+      .pp-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .pp-tools input, .pp-tools select { padding: 6px 10px; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-size: 11px; font-family: var(--mono); outline: none; }
+      .pp-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); }
+      .pp-tbl { min-width: 1180px; width: 100%; border-collapse: collapse; font-size: 12px; }
+      .pp-tbl th { background: var(--bg3); color: var(--text3); font-family: var(--mono); font-size: 9px; font-weight: 900; text-transform: uppercase; letter-spacing: .08em; padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+      .pp-tbl td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+      .pp-tbl tr:hover td { background: var(--blue-dim) !important; }
+      .pp-name { font-weight: 800; color: var(--text); }
+      .pp-staff { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 1px; }
+      .pp-num { font-family: var(--mono); text-align: right; font-weight: 800; }
+      .pp-badge {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-width: 28px; padding: 2px 8px;
+        border-radius: 999px; font-family: var(--mono); font-size: 10px; font-weight: 900;
+        border: 1px solid transparent;
+      }
+      .pp-badge.assigned { background: var(--blue-lt); color: #1D4ED8; border-color: #93C5FD; }
+      .pp-badge.picking  { background: var(--amber-lt); color: #92400E; border-color: #FCD34D; }
+      .pp-badge.done     { background: var(--green-lt); color: #15803D; border-color: #86EFAC; }
+      .pp-badge.remaining { background: var(--red-lt); color: #B91C1C; border-color: #FCA5A5; }
+      .pp-progress { min-width: 150px; }
+      .pp-progress-top { display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 10px; font-weight: 800; margin-bottom: 5px; }
+      .pp-bar { height: 6px; border-radius: 999px; background: var(--bg4); overflow: hidden; }
+      .pp-bar-fill { height: 6px; border-radius: 999px; transition: width .4s; }
+      .pp-good { background: var(--green); }
+      .pp-watch { background: var(--amber); }
+      .pp-bad { background: var(--red); }
+      .pp-action { padding: 5px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border2); background: var(--bg3); color: var(--text2); font-family: var(--mono); font-size: 10px; font-weight: 800; cursor: pointer; transition: all .15s; }
+      .pp-action:hover { background: var(--blue-lt); border-color: #93C5FD; color: var(--blue); }
+
+      /* ─────────────── TERMINAL ─────────────── */
+      .terminal-card {
+        background: #0F172A;
+        border: 1px solid #1E293B;
+        border-radius: var(--radius);
+        padding: 12px 14px;
+        color: #CBD5E1;
+        font-family: var(--mono);
+      }
+      .terminal-title { display: flex; align-items: center; justify-content: space-between; font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #94A3B8; margin-bottom: 8px; }
+      .terminal-log { height: 110px; overflow: auto; background: #020617; border: 1px solid #1E293B; border-radius: 6px; padding: 8px; font-size: 10px; line-height: 1.6; }
+      .tline { white-space: pre-wrap; color: #CBD5E1; }
+      .tline.ok   { color: #86EFAC; }
+      .tline.warn { color: #FDE68A; }
+      .tline.err  { color: #FCA5A5; }
+      .tline.info { color: #93C5FD; }
+
+      /* ─────────────── COPY BUTTON ─────────────── */
+      .copy-btn {
+        padding: 3px 9px;
+        border-radius: 5px;
+        background: var(--bg2);
+        border: 1px solid var(--border2);
+        color: var(--text2);
+        font-size: 10px;
+        cursor: pointer;
+        font-family: var(--mono);
+        transition: all .15s;
+        white-space: nowrap;
+      }
+      .copy-btn:hover { background: var(--blue-lt); border-color: #93C5FD; color: var(--blue); }
+      .copy-btn.copied { background: var(--green-lt); border-color: #86EFAC; color: var(--green); }
+      .btn-ghost {
+        padding: 5px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        color: var(--text2);
+        font-size: 11px;
+        cursor: pointer;
+        font-family: var(--mono);
+        transition: all .15s;
+        white-space: nowrap;
+      }
+      .btn-ghost:hover { background: var(--bg4); }
+
+      /* ─────────────── MODALS ─────────────── */
+      .modal-bg {
+        position: fixed; inset: 0;
+        background: rgba(0,0,0,.5);
+        z-index: 200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(2px);
+      }
+      .modal-bg.open { display: flex; }
+      .modal {
+        background: var(--bg2);
+        border-radius: var(--radius-xl);
+        padding: 24px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border);
+      }
+      .modal-title { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+      .modal-body { font-size: 13px; color: var(--text2); margin-bottom: 20px; line-height: 1.6; }
+      .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+      .btn-cancel { padding: 8px 16px; border-radius: var(--radius-sm); background: var(--bg3); border: 1px solid var(--border2); color: var(--text2); font-size: 13px; cursor: pointer; }
+      .btn-confirm { padding: 8px 20px; border-radius: var(--radius-sm); background: var(--green); border: none; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+
+      /* Detail modal */
+      .detail-modal {
+        background: var(--bg2);
+        border-radius: var(--radius-xl);
+        max-width: 1100px;
+        width: 94%;
+        max-height: 88vh;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .detail-head {
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: space-between;
+        gap: 12px; flex-shrink: 0;
+      }
+      .detail-title { font-weight: 800; font-size: 16px; }
+      .detail-sub { font-family: var(--mono); font-size: 11px; color: var(--text2); margin-top: 2px; }
+      .detail-body { padding: 12px 20px 18px; overflow: auto; flex: 1; }
+      .detail-filters { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+      .detail-tbl-wrap { overflow: auto; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg2); max-height: 56vh; }
+      .detail-tbl { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 760px; }
+      .detail-tbl th { background: var(--bg3); color: var(--text3); font-family: var(--mono); font-size: 9px; text-transform: uppercase; letter-spacing: .08em; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+      .detail-tbl td { padding: 8px 10px; border-bottom: 1px solid var(--border); }
+      .detail-tbl tr:hover td { background: var(--blue-dim) !important; }
+
+      /* Zone detail modal */
+      .zone-detail-modal {
+        background: var(--bg2);
+        border-radius: var(--radius-xl);
+        max-width: 1000px;
+        width: 94%;
+        max-height: 88vh;
+        box-shadow: var(--shadow-lg);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Achievement colors */
+      .ach-good  { color: var(--green) !important; }
+      .ach-watch { color: var(--amber) !important; }
+      .ach-bad   { color: var(--red) !important; }
+      .ach-over  { color: var(--blue) !important; }
+
+      /* Picker summary table wrapper */
+      .picker-summary-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        box-shadow: var(--shadow-sm);
+      }
+      .picker-summary-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px; }
+      .picker-summary-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+      .picker-summary-tools { display: flex; gap: 8px; align-items: center; }
+
+      /* ─────────────── SKIPPED ALERT ─────────────── */
+      .skip-alert {
+        margin-bottom: 12px;
+        background: var(--amber-dim);
+        border: 1px solid var(--amber-lt);
+        border-radius: var(--radius);
+        padding: 10px 14px;
+        font-family: var(--mono);
+        font-size: 11px;
+        color: var(--amber);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* ─────────────── RESULT HEADER ─────────────── */
+      .result-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .result-title { font-weight: 800; font-size: 15px; }
+      .result-meta { font-family: var(--mono); font-size: 10px; color: var(--text3); margin-top: 2px; }
+      .result-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+      /* ─────────────── SCROLLBAR ─────────────── */
+      ::-webkit-scrollbar { width: 5px; height: 5px; }
+      ::-webkit-scrollbar-track { background: var(--bg3); }
+      ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--bg5); }
+
+      /* ─────────────── ANIMATIONS ─────────────── */
+      @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+      .anim-in { animation: fadeUp .3s ease forwards; }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+
+      <!-- TOPBAR -->
+      <div class="topbar">
+        <div class="logo">
+          PLAY<span style="color:var(--text3)">MAKER</span>
+          <span class="logo-sub">· PGS</span>
+        </div>
+        <nav class="nav">
+          <button class="nav-btn" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+          <button class="nav-btn" onclick="showPage('so',this)">📋 Data SO</button>
+          <button class="nav-btn active" onclick="showPage('assign',this)">🎯 Assign SO</button>
+        </nav>
+        <div class="topbar-right">
+          <div class="sync-badge">
+            <div class="sync-dot loading" id="dot"></div>
+            <span id="sync-txt">Loading…</span>
+          </div>
+          <button class="btn-icon" onclick="refreshData()" title="Refresh data (R)">↻</button>
+          <button class="btn-icon" onclick="toggleTheme()" id="theme-btn" title="Toggle dark mode">🌙</button>
+        </div>
+      </div>
+
+      <div class="pages">
+
+        <!-- ══════════════════ ASSIGN PAGE ══════════════════ -->
+        <div id="page-assign" class="page active">
+          <div class="assign-page">
+
+            <!-- LEFT PANEL -->
+            <div class="ap-left">
+              <div class="ap-left-scroll">
+
+                <!-- SO Summary -->
+                <div class="ap-summary">
+                  <div class="ap-stat blue">
+                    <div class="ap-stat-label">Total SO</div>
+                    <div class="ap-stat-val" id="s-total"><div class="skel" style="height:24px;width:48px;margin-top:2px"></div></div>
+                  </div>
+                  <div class="ap-stat green">
+                    <div class="ap-stat-label">Unassigned</div>
+                    <div class="ap-stat-val" id="s-new"><div class="skel" style="height:24px;width:40px;margin-top:2px"></div></div>
+                  </div>
+                </div>
+
+                <!-- Picker input -->
+                <div class="panel-sec">
+                  <div class="panel-sec-head">
+                    <div class="panel-sec-title">👥 Picker Shift Ini</div>
+                    <button class="btn-link red" onclick="clearAllPickers()">✕ Clear</button>
+                  </div>
+                  <div class="panel-sec-body">
+                    <div class="picker-inp-row">
+                      <textarea id="mp-inp" class="inp picker-textarea" placeholder="Paste Staff ID - Nama per baris&#10;Contoh:&#10;12345 - Budi Santoso"></textarea>
+                      <button class="btn-add" id="btn-add-picker">+</button>
+                    </div>
+                    <div class="tags" id="mp-tags" style="margin-top:6px"></div>
+                    <div class="picker-ct" id="mp-ct">0 picker</div>
+                  </div>
+                </div>
+
+                <!-- Target -->
+                <div class="panel-sec">
+                  <div class="panel-sec-head">
+                    <div class="panel-sec-title">🎯 Target Qty / Picker</div>
+                  </div>
+                  <div class="panel-sec-body">
+                    <div class="target-row">
+                      <span style="font-size:12px;color:var(--text2)">Qty target per picker</span>
+                      <input type="number" id="target" value="2400" min="100" step="100" />
+                    </div>
+                    <div style="margin-top:6px;font-family:var(--mono);font-size:10px;color:var(--text3)">Chamber default: 1.500 · Ambient/Glassdoor: 2.400</div>
+                  </div>
+                </div>
+
+                <!-- Wave Filter -->
+                <div class="panel-sec">
+                  <div class="panel-sec-head"><div class="panel-sec-title">🌊 Filter Wave</div></div>
+                  <div class="panel-sec-body">
+                    <div class="chip-grid-3" id="fw"></div>
+                  </div>
+                </div>
+
+                <!-- Drop Filter -->
+                <div class="panel-sec">
+                  <div class="panel-sec-head"><div class="panel-sec-title">📦 Filter Drop</div></div>
+                  <div class="panel-sec-body">
+                    <div class="chip-grid-2" id="ft"></div>
+                  </div>
+                </div>
+
+                <!-- Zone Filter -->
+                <div class="panel-sec">
+                  <div class="panel-sec-head">
+                    <div class="panel-sec-title">📍 Filter Zone</div>
+                    <div class="zone-filter-actions">
+                      <button class="btn-link blue" onclick="selectAllZones()">✓ All</button>
+                      <button class="btn-link red" onclick="clearAllZones()">✕ Clear</button>
+                    </div>
+                  </div>
+                  <div class="panel-sec-body">
+                    <div class="chip-flex" id="fz"></div>
+                  </div>
+                </div>
+
+                <!-- Counter -->
+                <div class="counter-box">
+                  <div class="counter-big" id="f-count">0</div>
+                  <div class="counter-sub" id="f-qty">0 qty tersedia</div>
+                </div>
+
+                <!-- Actions -->
+                <div class="action-group">
+                  <button class="btn-primary purple" onclick="generateSmartSuggestion()">🪄 Smart Suggestion</button>
+                  <button class="btn-primary green" onclick="confirmAssign()">🚀 Assign Sekarang</button>
+                  <button class="btn-secondary" onclick="downloadCSV()">📥 Download CSV</button>
+                </div>
+
+              </div><!-- /ap-left-scroll -->
+            </div><!-- /ap-left -->
+
+            <!-- RIGHT PANEL -->
+            <div id="ap-right" class="ap-right">
+              <div class="empty">
+                <div class="empty-icon">🎯</div>
+                <div class="empty-txt">Set filter &amp; picker di panel kiri<br>lalu klik <strong>Smart Suggestion</strong> atau <strong>Assign Sekarang</strong></div>
+              </div>
+            </div>
+
+          </div>
+        </div><!-- /page-assign -->
+
+        <!-- ══════════════════ DATA SO PAGE ══════════════════ -->
+        <div id="page-so" class="page so-page">
+          <div class="toolbar">
+            <input type="text" class="search" id="so-search" placeholder="Cari SO, tujuan, zone…" oninput="renderTable()" />
+            <div class="pill on"  onclick="setF('ALL',this)">Semua</div>
+            <div class="pill" onclick="setF('NEW',this)">New</div>
+            <div class="pill" onclick="setF('PICKING',this)">Picking</div>
+            <div class="pill" onclick="setF('PACKING',this)">Packing</div>
+            <div class="pill" onclick="setF('STAGING',this)">Staging</div>
+            <div class="pill" onclick="setF('LOADING',this)">Loading</div>
+            <div class="pill" onclick="setF('READY TO SHIP',this)">Ready Ship</div>
+            <div class="tbl-ct" id="tbl-ct">0 SO</div>
+          </div>
+          <div class="toolbar" style="gap:6px;border-top:none;padding-top:6px;padding-bottom:8px;background:var(--bg3)">
+            <select id="sf-wave"   class="sf-select" onchange="renderTable()"><option value="">Wave (Semua)</option></select>
+            <select id="sf-type"   class="sf-select" onchange="renderTable()"><option value="">Drop (Semua)</option></select>
+            <select id="sf-zone"   class="sf-select" onchange="renderTable()"><option value="">Zone (Semua)</option></select>
+            <select id="sf-picker" class="sf-select" onchange="renderTable()"><option value="">Picker (Semua)</option></select>
+            <button onclick="resetSOFilter()" style="padding:5px 10px;border-radius:5px;background:var(--red-dim);border:1px solid var(--red-lt);color:var(--red);font-size:11px;cursor:pointer;font-family:var(--mono)">✕ Reset</button>
+            <div id="active-filter-badge" style="font-family:var(--mono);font-size:10px;color:var(--blue);display:none">● Filter aktif</div>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <button class="btn-ghost" onclick="exportSOCSV()">📥 Export CSV</button>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>SO Number</th>
+                  <th>Tujuan</th>
+                  <th>Wave</th>
+                  <th>Drop</th>
+                  <th>Zone</th>
+                  <th>Status</th>
+                  <th>Picker</th>
+                  <th>Staff ID</th>
+                  <th style="text-align:right">Req Qty</th>
+                  <th style="text-align:right">SKU</th>
+                </tr>
+              </thead>
+              <tbody id="so-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══════════════════ DASHBOARD PAGE ══════════════════ -->
+        <div id="page-dashboard" class="page dash-page">
+          <div class="dash-body">
+
+            <!-- Controls -->
+            <div class="dash-controls">
+              <div class="dash-ctrl-label">Filter</div>
+              <select id="dash-wave"   class="sf-select" onchange="renderDashboard()"><option value="">Wave semua</option></select>
+              <select id="dash-type"   class="sf-select" onchange="renderDashboard()"><option value="">Type semua</option></select>
+              <select id="dash-zone"   class="sf-select" onchange="renderDashboard()"><option value="">Zone semua</option></select>
+              <select id="dash-status" class="sf-select" onchange="renderDashboard()">
+                <option value="">Status semua</option>
+                <option>NEW</option><option>PICKING</option><option>PACKING</option>
+                <option>STAGING</option><option>LOADING</option><option>READY TO SHIP</option>
+              </select>
+              <button class="btn-ghost" onclick="resetDashboardFilters()">✕ Reset</button>
+              <div class="dash-ctrl-label" id="dash-filter-badge" style="margin-left:auto;color:var(--blue)">All data</div>
+            </div>
+
+            <!-- KPI row -->
+            <div class="kpi-row">
+              <div class="kpi"><div class="kpi-label">Ratio SO</div><div class="kpi-val" id="d-ratio">0</div><div class="kpi-sub">qty / SO</div></div>
+              <div class="kpi"><div class="kpi-label">Total Qty</div><div class="kpi-val" id="d-qty">0</div><div class="kpi-sub">request qty</div></div>
+              <div class="kpi"><div class="kpi-label">Total SO</div><div class="kpi-val" id="d-so">0</div><div class="kpi-sub">unique SO</div></div>
+              <div class="kpi" style="border-color:#93C5FD;background:var(--blue-dim)"><div class="kpi-label">Progress</div><div class="kpi-val" id="d-prog" style="color:var(--blue)">0%</div><div class="kpi-sub">qty picked / total</div></div>
+              <div class="kpi" style="border-color:#86EFAC;background:var(--green-dim)"><div class="kpi-label">Fill Rate</div><div class="kpi-val" id="d-fr" style="color:var(--green)">0%</div><div class="kpi-sub">inc / req picked</div></div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-row">
+              <div class="chart-card"><div class="chart-title">Progress Wave by SO</div><div class="chart-wrap"><canvas id="c-wave-so"></canvas></div></div>
+              <div class="chart-card"><div class="chart-title">Progress Wave by Qty</div><div class="chart-wrap"><canvas id="c-wave-qty"></canvas></div></div>
+              <div class="chart-card"><div class="chart-title">Top Zone Workload</div><div class="chart-wrap"><canvas id="c-zone-workload"></canvas></div></div>
+              <div class="chart-card"><div class="chart-title">SO Status</div><div class="chart-wrap"><canvas id="c-remarks"></canvas></div></div>
+            </div>
+
+            <!-- Status Monitor -->
+            <div class="status-monitor-card">
+              <div class="status-monitor-head">
+                <div>
+                  <div class="status-monitor-title">Monitoring SO per Status</div>
+                  <div class="status-monitor-sub" id="status-monitor-sub">Total SO &amp; qty by current dashboard filter</div>
+                </div>
+                <button class="btn-ghost" onclick="setDashboardStatusFilter('')">Show All Status</button>
+              </div>
+              <div class="status-mini-row">
+                <div class="status-mini-card"><div class="status-mini-label">Open SO</div><div class="status-mini-val" id="sm-open-so">0</div><div class="status-mini-sub">NEW + WH process</div></div>
+                <div class="status-mini-card"><div class="status-mini-label">Open Qty</div><div class="status-mini-val" id="sm-open-qty">0</div><div class="status-mini-sub">request qty open</div></div>
+                <div class="status-mini-card"><div class="status-mini-label">Closed SO</div><div class="status-mini-val" id="sm-closed-so">0</div><div class="status-mini-sub">completed / delivered</div></div>
+                <div class="status-mini-card"><div class="status-mini-label">Closed Qty</div><div class="status-mini-val" id="sm-closed-qty">0</div><div class="status-mini-sub">request qty closed</div></div>
+              </div>
+              <div class="status-tbl-wrap">
+                <table class="status-tbl">
+                  <thead><tr>
+                    <th>Status</th>
+                    <th style="text-align:right">Total SO</th>
+                    <th style="text-align:right">Total Qty</th>
+                    <th style="text-align:right">% SO</th>
+                    <th style="width:220px">Share</th>
+                    <th style="text-align:right">Avg Qty/SO</th>
+                  </tr></thead>
+                  <tbody id="status-monitor-body"><tr><td colspan="6" style="text-align:center;color:var(--text3);padding:18px">Belum ada data.</td></tr></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Tactical row -->
+            <div class="tactical-row">
+              <div class="tactical-card"><div class="tactical-label">Zona Terberat</div><div class="tactical-val" id="d-risk-zone">-</div><div class="tactical-sub" id="d-risk-zone-sub">0 qty</div></div>
+              <div class="tactical-card"><div class="tactical-label">Avg SKU / SO</div><div class="tactical-val" id="d-avg-sku">0</div><div class="tactical-sub" id="d-avg-qty">0 avg qty/SO</div></div>
+              <div class="tactical-card"><div class="tactical-label">DROP 1 SO</div><div class="tactical-val" id="d-drop1">0</div><div class="tactical-sub">drop 1 count</div></div>
+              <div class="tactical-card"><div class="tactical-label">DROP 2 SO</div><div class="tactical-val" id="d-drop2">0</div><div class="tactical-sub">drop 2 count</div></div>
+              <div class="tactical-card"><div class="tactical-label">DROP 3 SO</div><div class="tactical-val" id="d-drop3">0</div><div class="tactical-sub">drop 3 count</div></div>
+            </div>
+
+            <!-- Picker Summary -->
+            <div class="picker-summary-card">
+              <div class="picker-summary-head">
+                <div class="picker-summary-title">📊 Summary Picker</div>
+                <div class="picker-summary-tools">
+                  <input type="text" id="picker-summary-search" placeholder="Cari picker…" oninput="filterPickerSummary()" style="padding:6px 10px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:11px;font-family:var(--mono);outline:none;width:200px" />
+                  <button class="btn-ghost" onclick="exportPickerCSV()">📥 Export</button>
+                </div>
+              </div>
+              <div style="overflow-x:auto">
+                <table>
+                  <thead><tr>
+                    <th>Staff ID</th><th>Picker</th>
+                    <th style="text-align:right">Total SO</th>
+                    <th style="text-align:right">Ratio SO</th>
+                    <th style="text-align:right">Prod Qty</th>
+                    <th style="text-align:right">Target</th>
+                    <th style="text-align:right">Achievement</th>
+                  </tr></thead>
+                  <tbody id="picker-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Picker Progress Control -->
+            <div class="picker-progress-card">
+              <div class="pp-head">
+                <div>
+                  <div class="pp-title">🎮 Picker Progress Control</div>
+                  <div class="pp-sub">Monitor assigned SO, sedang dikerjakan, selesai, dan remaining per picker. Status PICKING = remaining; selain itu = done.</div>
+                </div>
+                <div class="pp-tools">
+                  <input id="picker-progress-search" type="text" placeholder="Cari picker / staff ID…" oninput="renderPickerProgressControl()" />
+                  <select id="picker-progress-filter" onchange="renderPickerProgressControl()">
+                    <option value="">Semua progress</option>
+                    <option value="remaining">Ada remaining</option>
+                    <option value="picking">Sedang picking</option>
+                    <option value="done">Sudah selesai</option>
+                  </select>
+                </div>
+              </div>
+              <div class="pp-wrap">
+                <table class="pp-tbl">
+                  <thead><tr>
+                    <th>Picker</th>
+                    <th style="text-align:right">Assigned SO</th>
+                    <th style="text-align:right">Picking</th>
+                    <th style="text-align:right">Done</th>
+                    <th style="text-align:right">Remaining</th>
+                    <th style="text-align:right">Assigned Qty</th>
+                    <th style="text-align:right">Remaining Qty</th>
+                    <th>Progress</th>
+                    <th>Detail</th>
+                  </tr></thead>
+                  <tbody id="picker-progress-tbody">
+                    <tr><td colspan="9" style="text-align:center;color:var(--text3);padding:18px">Belum ada data picker.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Terminal -->
+            <div class="terminal-card">
+              <div class="terminal-title">
+                <span>⚡ Live Sync Terminal</span>
+                <span id="log-count">0 logs</span>
+              </div>
+              <div class="terminal-log" id="live-log">
+                <div class="tline info">[boot] Playmaker PGS v2 · Initializing…</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /pages -->
+
+      <!-- CONFIRM MODAL -->
+      <div class="modal-bg" id="modal">
+        <div class="modal">
+          <div class="modal-title">Konfirmasi Assign</div>
+          <div class="modal-body" id="modal-body">Yakin assign SO?</div>
+          <div class="modal-actions">
+            <button class="btn-cancel" onclick="closeModal()">Batal</button>
+            <button class="btn-confirm" onclick="runAssign()">Ya, Assign</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PICKER PROGRESS DETAIL MODAL -->
+      <div class="modal-bg" id="picker-progress-modal">
+        <div class="detail-modal">
+          <div class="detail-head">
+            <div>
+              <div class="detail-title" id="pp-modal-title">Remaining SO</div>
+              <div class="detail-sub" id="pp-modal-sub">-</div>
+            </div>
+            <div style="display:flex;gap:8px">
+              <button class="btn-ghost" onclick="exportPickerDetailCSV()">📥 Export</button>
+              <button class="btn-cancel" onclick="closePickerProgressModal()">✕ Tutup</button>
+            </div>
+          </div>
+          <div class="detail-body">
+            <div class="detail-filters">
+              <input id="pp-so-search" class="inp" style="max-width:260px" placeholder="Cari SO / destination / zone…" oninput="renderPickerProgressModalRows()" />
+              <select id="pp-status-filter" class="sf-select" onchange="renderPickerProgressModalRows()">
+                <option value="">Status semua</option>
+                <option>NEW</option><option>PICKING</option><option>PACKING</option>
+                <option>STAGING</option><option>LOADING</option><option>READY TO SHIP</option>
+              </select>
+              <select id="pp-wave-filter" class="sf-select" onchange="renderPickerProgressModalRows()"><option value="">Wave semua</option></select>
+              <select id="pp-zone-filter" class="sf-select" onchange="renderPickerProgressModalRows()"><option value="">Zone semua</option></select>
+              <button class="btn-cancel" onclick="resetPickerProgressModalFilter()">Reset</button>
+              <div id="pp-modal-count" class="mono" style="margin-left:auto;color:var(--text3)">0 SO</div>
+            </div>
+            <div class="detail-tbl-wrap">
+              <table class="detail-tbl">
+                <thead><tr>
+                  <th>SO Number</th><th>Destination</th><th>Wave</th>
+                  <th>Zone</th><th>Status</th><th style="text-align:right">Qty</th>
+                </tr></thead>
+                <tbody id="pp-modal-tbody"><tr><td colspan="6" style="text-align:center;color:var(--text3);padding:18px">Belum ada data.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /app -->
+
+    <script>
+    // ═══════════════════════════════════════════════════════
+    //  CONSTANTS & CONFIG
+    // ═══════════════════════════════════════════════════════
+    const GAS = "https://script.google.com/macros/s/AKfycbwYxSyTUgyenGtFyOHAEIK7n_2OIaFN-Bgb5vNkPyLo8Z0BRZiJBg5_oyh6BT3tIeLL/exec";
+
+    const COLORS = ["#2563EB","#16A34A","#D97706","#DC2626","#7C3AED","#0D9488","#EA580C","#0891B2","#65A30D","#DB2777"];
+
+    const WAVE_MAP = {
+      HBD:"WAVE 1",DNS:"WAVE 1",GMD:"WAVE 1",PGD:"WAVE 1",MSB:"WAVE 1",BKJ:"WAVE 1",
+      GPL:"WAVE 2",TDN:"WAVE 2",PPL:"WAVE 2",BDC:"WAVE 2",KLD:"WAVE 2",BGS:"WAVE 2",TGX:"WAVE 2",
+      ASA:"WAVE 3",SRP:"WAVE 3",PKC:"WAVE 3",JBG:"WAVE 3",PBT:"WAVE 3",BS9:"WAVE 3",BSX:"WAVE 3",CSA:"WAVE 3",
+      CGS:"WAVE 4",MRG:"WAVE 4",PSG:"WAVE 4",PAM:"WAVE 4",BRY:"WAVE 4",SWG:"WAVE 4",TSY:"WAVE 4",
+      APR:"WAVE 5",FTW:"WAVE 5",CPT:"WAVE 5",CNR:"WAVE 5",CLN:"WAVE 5",LBB:"WAVE 5",SWL:"WAVE 5",PIN:"WAVE 5",
+      KLN:"WAVE 6",DST:"WAVE 6",CAM:"WAVE 6",JTI:"WAVE 6",RDS:"WAVE 6",MRY:"WAVE 6",KGS:"WAVE 6",SLP:"WAVE 6",
+      PLB:"WAVE 7",KPM:"WAVE 7",TAP:"WAVE 7",CT2:"WAVE 7",JLB:"WAVE 7",PPN:"WAVE 7",SMN:"WAVE 7",
+      MGR:"WAVE 8",MTG:"WAVE 8",SAL:"WAVE 8",CWG:"WAVE 8",KJT:"WAVE 8",GWB:"WAVE 8"
+    };
+
+    const TYPE_MAP = {
+      HBD:"DROP 1",PGD:"DROP 1",GPL:"DROP 1",BDC:"DROP 1",ASA:"DROP 1",PBT:"DROP 1",
+      CGS:"DROP 1",BRY:"DROP 1",APR:"DROP 1",CLN:"DROP 1",KLN:"DROP 1",RDS:"DROP 1",
+      PLB:"DROP 1",JLB:"DROP 1",MGR:"DROP 1",CWG:"DROP 1",
+      DNS:"DROP 2",MSB:"DROP 2",TDN:"DROP 2",KLD:"DROP 2",SRP:"DROP 2",BS9:"DROP 2",
+      MRG:"DROP 2",SWG:"DROP 2",FTW:"DROP 2",LBB:"DROP 2",DST:"DROP 2",MRY:"DROP 2",
+      KPM:"DROP 2",PPN:"DROP 2",MTG:"DROP 2",KJT:"DROP 2",
+      GMD:"DROP 3",BKJ:"DROP 3",PPL:"DROP 3",BGS:"DROP 3",PKC:"DROP 3",BSX:"DROP 3",
+      PSG:"DROP 3",TSY:"DROP 3",CPT:"DROP 3",SWL:"DROP 3",CAM:"DROP 3",KGS:"DROP 3",
+      TAP:"DROP 3",SMN:"DROP 3",SAL:"DROP 3",GWB:"DROP 3",
+      TGX:"DROP 4",JBG:"DROP 4",PAM:"DROP 4",CNR:"DROP 4",PIN:"DROP 4",
+      JTI:"DROP 4",SLP:"DROP 4",CT2:"DROP 4"
+    };
+
+    const ZONE_PROFILE = {
+      ABD2: { group:"Ambient",    target:2400, priority:2 },
+      CHA2: { group:"Chamber",    target:1500, priority:1 },
+      CHB2: { group:"Chamber",    target:1500, priority:1 },
+      CHC2: { group:"Chamber",    target:1500, priority:1 },
+      GDA1: { group:"Glassdoor",  target:2400, priority:3 },
+      GDB1: { group:"Glassdoor",  target:2400, priority:3 },
+      GDC1: { group:"Glassdoor",  target:2400, priority:3 },
+      GDD1: { group:"Glassdoor",  target:2400, priority:3 },
+      GDG1: { group:"Glassdoor",  target:2400, priority:3 },
+    };
+
+    // ═══════════════════════════════════════════════════════
+    //  STATE
+    // ═══════════════════════════════════════════════════════
+    let soData = [], staffMaster = [];
+    let fWave = new Set(), fType = new Set(), fZone = new Set();
+    let myPickers = new Map();
+    let assignResult = {}, assignSkippedRows = [], assignForcedRows = [];
+    let lastBackendAssignedRows = [], lastBackendAssignSummary = null;
+    let tblStatus = "ALL";
+    let charts = {}, dashFiltersReady = false;
+    let pickerProgressRows = [];
+    let WAVE_ORDER = {};
+    let filterStateReady = { wave:false, type:false };
+    let activePickerDetail = null;
+
+    // ═══════════════════════════════════════════════════════
+    //  HELPERS
+    // ═══════════════════════════════════════════════════════
+    function esc(s){ if(!s) return ""; return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;"); }
+    function escAttr(v){ return String(v??"").replace(/&/g,"&amp;").replace(/'/g,"&#39;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    function csvEscape(v){ const s=String(v??""); if(/[;"\r\n]/.test(s)) return `"${s.replace(/"/g,'""')}"`; return s; }
+
+    function getZoneProfile(z){ return ZONE_PROFILE[String(z||"").trim().toUpperCase()] || {group:"Other",target:2400,priority:9}; }
+    function getZoneTarget(z){ return Number(getZoneProfile(z).target||2400); }
+    function zoneClass(z){ const g=(getZoneProfile(z).group||"").toLowerCase(); return g==="chamber"?"chamber":g==="ambient"?"ambient":g==="glassdoor"?"glassdoor":"other"; }
+
+    function getWave(dest){ if(!dest) return "Other"; for(let k in WAVE_MAP) if(dest.toUpperCase().includes(k)) return WAVE_MAP[k]; return "Other"; }
+    function getType(dest){ if(!dest) return "Other"; for(let k in TYPE_MAP) if(dest.toUpperCase().includes(k)) return TYPE_MAP[k]; return "Other"; }
+
+    function waveRank(w){ const s=String(w||"").trim().toUpperCase(); const m=s.match(/^WAVE\s+(\d+)(?:\s+([A-Z]))?$/); if(!m) return 999999; return Number(m[1])*10+(m[2]?m[2].charCodeAt(0)-64:0); }
+    function sortWaves(a,b){ const na=waveRank(a),nb=waveRank(b); if(na!==nb) return na-nb; return String(a||"").localeCompare(String(b||"")); }
+    function waveShortLabel(w){ const s=String(w||"").trim().toUpperCase(); const m=s.match(/^WAVE\s+(\d+)(?:\s+([A-Z]))?$/); if(m) return "W"+m[1]+(m[2]?" "+m[2]:""); return s.replace(/^WAVE\s+/i,"W")||"-"; }
+    function getWaveColor(w){ const idx=Math.max(0,(WAVE_ORDER[w]||waveRank(w)||1)-1); return COLORS[idx%COLORS.length]||"#2563EB"; }
+    function getTypeColor(t){ const m={"DROP 1":"#7C3AED","DROP 2":"#0D9488","DROP 3":"#EA580C","DROP 4":"#2563EB","Other":"#475569"}; return m[t]||"#475569"; }
+
+    function badgeClass(v){ const s=String(v||"").trim().toUpperCase(); if(s==="DROP 1") return "drop1"; if(s==="DROP 2") return "drop2"; if(s==="DROP 3") return "drop3"; if(s==="DROP 4") return "drop4"; return "oth"; }
+    function waveBadge(w){ const c=getWaveColor(w); return `<span class="badge wave-dyn" style="background:${c}22;color:${c};border-color:${c}55">${esc(w||"-")}</span>`; }
+
+    function getAllWaves(){ return [...new Set(soData.map(s=>String(s.WAVE||getWave(s.destination_name)||"").trim()).filter(Boolean))].sort(sortWaves); }
+    function getAllTypes(){ return [...new Set(soData.map(s=>String(s.type||getType(s.destination_name)||"Other").trim()).filter(Boolean))].sort((a,b)=>{ const o={"DROP 1":1,"DROP 2":2,"DROP 3":3,"DROP 4":4,"Other":5}; return (o[a]||99)-(o[b]||99)||a.localeCompare(b); }); }
+
+    function statusSortRank(st){ const o={NEW:1,PICKING:2,PACKING:3,STAGING:4,LOADING:5,"READY TO SHIP":6,"IN PROGRESS":7,"ON DELIVERY":8,COMPLETED:9,DELIVERED:10,CANCELLED:98,CANCELED:98}; return o[String(st||"").toUpperCase().trim()]||50; }
+    function isClosedStatus(st){ return ["COMPLETED","DELIVERED","ON DELIVERY","CANCELLED","CANCELED"].includes(String(st||"").toUpperCase().trim()); }
+    function isBlankPicker(v){ const s=String(v||"").trim().toUpperCase(); return !s||s==="-"||s==="--"||s==="N/A"||s==="#N/A"||s==="NULL"||s==="UNASSIGNED"; }
+    function isAssignable(s){ if(s?.locked) return false; if(!isBlankPicker(s?.Picker||s?.picker)) return false; const st=String(s?.status||"").trim().toUpperCase(); if(st&&st!=="NEW") return false; return true; }
+    function achievementClass(p){ if(p>=120) return "ach-over"; if(p>=100) return "ach-good"; if(p>=80) return "ach-watch"; return "ach-bad"; }
+
+    function firstValue(obj,keys,fb=""){ for(const k of keys){ if(obj&&obj[k]!==undefined&&obj[k]!==null&&obj[k]!=="") return obj[k]; } return fb; }
+    function getApiRows(res){ if(Array.isArray(res)) return res; if(Array.isArray(res?.rows)) return res.rows; if(Array.isArray(res?.data)) return res.data; return []; }
+
+    function isPreviewSandbox(){
+      try{ if(window.self!==window.top) return true; }catch(e){ return true; }
+      const h=(location.hostname||"").toLowerCase();
+      return location.protocol==="file:"||(h&&(h==="localhost"||h==="127.0.0.1"||h.includes("preview")||h.includes("sandbox")||h.includes("oaiusercontent")));
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  NORMALIZE
+    // ═══════════════════════════════════════════════════════
+    function normalizeSO(raw){
+      const soNumber=firstValue(raw,["so_number","SO Number","SO_NUMBER","so","SO"]);
+      const destination=firstValue(raw,["destination_name","Destination","destination","store_name"]);
+      const status=String(firstValue(raw,["status","Status"],"NEW")).trim().toUpperCase();
+      const picker=firstValue(raw,["Picker","picker"],"");
+      const staffId=firstValue(raw,["staff_id","Staff ID","StaffID"],"");
+      const zone=firstValue(raw,["picking_zone","PICKING ZONE","Picking Zone","Zone"],"");
+      const reqQty=Number(String(firstValue(raw,["request_quantity","Request Quantity","qty"],0)).replace(/,/g,""))||0;
+      const skuCount=Number(String(firstValue(raw,["sku_count","SKU Count","sku"],0)).replace(/,/g,""))||0;
+      const incomingQty=Number(String(firstValue(raw,["incoming_quantity","Incoming Quantity"],0)).replace(/,/g,""))||0;
+      const wave=firstValue(raw,["WAVE","wave","Wave"],"")||getWave(destination);
+      const type=firstValue(raw,["type","TYPE","Type"],"")||getType(destination);
+      const locked=Boolean(raw.locked===true||raw.locked==="true"||raw.locked===1||raw.locked==="1");
+      return { ...raw, so_number:soNumber, destination_name:destination, status, Picker:picker, staff_id:staffId, picking_zone:zone, request_quantity:reqQty, incoming_quantity:incomingQty, sku_count:skuCount, WAVE:wave, type, locked, local_status:firstValue(raw,["local_status"],""), local_picker:firstValue(raw,["local_picker"],""), local_staff_id:firstValue(raw,["local_staff_id"],""), sync_state:firstValue(raw,["sync_state"],""), lock_batch_id:firstValue(raw,["lock_batch_id"],"") };
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  SYNC DYNAMIC FILTERS
+    // ═══════════════════════════════════════════════════════
+    function syncDynamicFilters(){
+      const waves=getAllWaves(); const types=getAllTypes();
+      WAVE_ORDER={};
+      waves.forEach((w,i)=>WAVE_ORDER[w]=i+1);
+      if(!filterStateReady.wave||fWave.size===0){ fWave=new Set(waves); filterStateReady.wave=true; } else { [...fWave].forEach(v=>{ if(!waves.includes(v)) fWave.delete(v); }); }
+      if(!filterStateReady.type||fType.size===0){ fType=new Set(types); filterStateReady.type=true; } else { [...fType].forEach(v=>{ if(!types.includes(v)) fType.delete(v); }); }
+      renderWaveChips(waves); renderTypeChips(types);
+      populateTableFilters(); populateDashboardFilters();
+    }
+
+    function renderWaveChips(waves=getAllWaves()){
+      const div=document.getElementById("fw"); if(!div) return;
+      div.innerHTML=waves.map(w=>`<div class="chip dyn-wave ${fWave.has(w)?"on":""}" style="--dyn-color:${getWaveColor(w)}" data-value="${escAttr(w)}" onclick="toggleF('wave',this.dataset.value,this)">${esc(waveShortLabel(w))}</div>`).join("")||'<div class="mono" style="font-size:10px;color:var(--text3)">Belum ada wave</div>';
+    }
+    function renderTypeChips(types=getAllTypes()){
+      const div=document.getElementById("ft"); if(!div) return;
+      div.innerHTML=types.map(t=>`<div class="chip dyn-type ${fType.has(t)?"on":""}" style="--dyn-color:${getTypeColor(t)}" data-value="${escAttr(t)}" onclick="toggleF('type',this.dataset.value,this)">${esc(t)}</div>`).join("")||'<div class="mono" style="font-size:10px;color:var(--text3)">Belum ada type</div>';
+    }
+    function renderZoneChips(all){
+      const div=document.getElementById("fz"); if(!div) return;
+      div.innerHTML=all.map(z=>`<div class="chip zon ${fZone.has(z)?"on":""}" onclick="toggleZone('${escAttr(z)}',this)">${esc(z)}</div>`).join("");
+    }
+
+    function toggleF(type,val,el){
+      const set=type==="wave"?fWave:fType;
+      if(set.has(val)){ set.delete(val); el.classList.remove("on"); } else { set.add(val); el.classList.add("on"); }
+      updateFilterCount();
+    }
+    function toggleZone(z,el){
+      if(fZone.has(z)){ fZone.delete(z); el.classList.remove("on"); } else { fZone.add(z); el.classList.add("on"); }
+      updateFilterCount();
+    }
+    function selectAllZones(){ document.querySelectorAll("#fz .chip").forEach(c=>c.classList.add("on")); fZone=new Set([...new Set(soData.map(s=>s.picking_zone).filter(Boolean))]); updateFilterCount(); }
+    function clearAllZones(){ document.querySelectorAll("#fz .chip").forEach(c=>c.classList.remove("on")); fZone.clear(); updateFilterCount(); }
+
+    function setSelectOptions(id,placeholder,values){
+      const el=document.getElementById(id); if(!el) return;
+      const cur=el.value;
+      el.innerHTML=`<option value="">${esc(placeholder)}</option>`+values.map(v=>`<option value="${escAttr(v)}">${esc(v)}</option>`).join("");
+      if(values.includes(cur)) el.value=cur;
+    }
+    function populateTableFilters(){
+      setSelectOptions("sf-wave","Wave (Semua)",getAllWaves());
+      setSelectOptions("sf-type","Drop (Semua)",getAllTypes());
+      const zones=[...new Set(soData.map(s=>s.picking_zone).filter(Boolean))].sort();
+      const picks=[...new Set(soData.map(s=>s.Picker).filter(Boolean))].sort();
+      setSelectOptions("sf-zone","Zone (Semua)",zones);
+      setSelectOptions("sf-picker","Picker (Semua)",picks);
+    }
+    function populateDashboardFilters(){
+      setSelectOptions("dash-wave","Wave semua",getAllWaves());
+      setSelectOptions("dash-type","Type semua",getAllTypes());
+      const zones=[...new Set(soData.map(s=>s.picking_zone).filter(Boolean))].sort();
+      setSelectOptions("dash-zone","Zone semua",zones);
+      dashFiltersReady=true;
+    }
+
+    function updateFilterCount(){
+      let c=0,q=0,u=0;
+      soData.forEach(s=>{ const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name); if(isAssignable(s)) u++; if(isAssignable(s)&&fWave.has(w)&&fType.has(t)&&fZone.has(s.picking_zone)){ c++; q+=s.request_quantity; } });
+      document.getElementById("s-total").innerText=soData.length;
+      document.getElementById("s-new").innerText=u;
+      document.getElementById("f-count").innerText=c;
+      document.getElementById("f-qty").innerText=q.toLocaleString("id-ID")+" qty tersedia";
+      renderAssignHome();
+    }
+
+    function getAssignablePool(){ return soData.filter(s=>{ const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name); return isAssignable(s)&&fWave.has(w)&&fType.has(t)&&fZone.has(s.picking_zone); }); }
+
+    // ═══════════════════════════════════════════════════════
+    //  NAVIGATION
+    // ═══════════════════════════════════════════════════════
+    function showPage(p,btn){
+      document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(x=>x.classList.remove("active"));
+      document.getElementById("page-"+p).classList.add("active");
+      btn.classList.add("active");
+    }
+    function setPreviewModeUI(){
+      const d=document.getElementById("dot"),t=document.getElementById("sync-txt");
+      if(d){ d.className="sync-dot"; }
+      if(t) t.innerText="Preview mode";
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  DATA LOAD
+    // ═══════════════════════════════════════════════════════
+    async function loadStaff(){
+      try{
+        const r=await fetch(GAS+"?action=staff&t="+Date.now(),{method:"GET",cache:"no-store"});
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        const res=await r.json();
+        staffMaster=Array.isArray(res.rows)?res.rows:Array.isArray(res)?res:[];
+        addLog("Staff PGS loaded: "+staffMaster.length+" staff","ok");
+      }catch(e){ addLog("Staff load failed: "+(e.message||e),"warn"); staffMaster=[]; }
+    }
+
+    async function loadData(){
+      const dot=document.getElementById("dot"),txt=document.getElementById("sync-txt");
+      if(dot) dot.className="sync-dot loading";
+      if(txt) txt.innerText="Syncing…";
+      try{
+        const r=await fetch(GAS+"?action=so&t="+Date.now(),{method:"GET",cache:"no-store"});
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        const res=await r.json();
+        const apiRows=getApiRows(res);
+        soData=apiRows.map(normalizeSO);
+        addLog("Sync OK · "+soData.length.toLocaleString("id-ID")+" SO loaded","ok");
+        syncDynamicFilters();
+        const allZones=[...new Set(soData.map(s=>s.picking_zone).filter(Boolean))].sort();
+        if(fZone.size===0){ fZone=new Set(allZones); } else { const inter=allZones.filter(z=>fZone.has(z)); fZone=new Set(inter.length>0?inter:allZones); }
+        renderZoneChips(allZones);
+        updateFilterCount(); renderTable(); renderDashboard();
+        renderPickerProgressControl(getDashboardFilteredData());
+        if(dot){ dot.className="sync-dot ok"; }
+        if(txt) txt.innerText="Online: "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      }catch(e){
+        console.error(e); addLog("Sync failed: "+(e.message||e),"err");
+        if(dot){ dot.className="sync-dot err"; }
+        if(txt) txt.innerText="Offline / Error";
+      }
+    }
+    function refreshData(){ if(isPreviewSandbox()){ setPreviewModeUI(); return; } loadData(); }
+
+    // ═══════════════════════════════════════════════════════
+    //  PICKER MANAGEMENT
+    // ═══════════════════════════════════════════════════════
+    function normalizeStaffName(v){ return String(v||"").trim().toUpperCase().replace(/[^A-Z0-9]+/g," ").replace(/\s+/g," ").trim(); }
+    function resolveStaffById(id){ const k=String(id||"").trim(); if(!k) return null; return staffMaster.find(s=>String(s.staff_id||"").trim()===k)||null; }
+    function resolveStaffByName(name){ const k=normalizeStaffName(name); if(!k||!staffMaster.length) return null; let f=staffMaster.find(s=>normalizeStaffName(s.name||"")===k); if(f) return f; const c=staffMaster.filter(s=>normalizeStaffName(s.name||"").includes(k)); if(c.length===1) return c[0]; return null; }
+
+    function enrichPicker(p){
+      let staffId=String(p.staff_id||"").trim(), name=String(p.name||"").trim();
+      if(staffId){ const s=resolveStaffById(staffId); if(s&&!name) name=s.name||name; }
+      if(!staffId&&name){ const s=resolveStaffByName(name); if(s) staffId=s.staff_id||""; }
+      return { staff_id:staffId, name };
+    }
+    function parsePickerInput(text){
+      return String(text||"").trim().split(/[\n\r]+/).map(l=>l.trim()).filter(Boolean).map(line=>{
+        let staffId="",name="";
+        if(line.includes("\t")){ const p=line.split("\t").map(x=>x.trim()).filter(Boolean); staffId=p[0]||""; name=p.slice(1).join(" ")||""; }
+        else if(/\s+-\s+/.test(line)){ const p=line.split(/\s+-\s+/).map(x=>x.trim()); staffId=p[0]||""; name=p.slice(1).join(" - ")||""; }
+        else if(line.includes(",")){ const p=line.split(",").map(x=>x.trim()); if(p.length===2&&/^\d+$/.test(p[0])){ staffId=p[0]; name=p[1]; } else { name=line; } }
+        else { if(/^\d+$/.test(line)) staffId=line; else name=line; }
+        const ep=enrichPicker({staff_id:staffId,name});
+        if(!ep.name&&ep.staff_id) ep.name=ep.staff_id;
+        return ep;
+      }).filter(p=>p.name);
+    }
+    function addPickerObject(p){ const e=enrichPicker(p); if(!e.name) return; const k=e.staff_id||normalizeStaffName(e.name); myPickers.set(k,e); }
+    function addPicker(){ const inp=document.getElementById("mp-inp"); const raw=inp.value.trim(); if(!raw) return; parsePickerInput(raw).forEach(addPickerObject); inp.value=""; renderPickerTags(); }
+    function handlePickerPaste(e){ const p=(e.clipboardData||window.clipboardData)?.getData("text")||""; if(!p) return; if(/[\n\r\t,;|]/.test(p)){ e.preventDefault(); parsePickerInput(p).forEach(addPickerObject); renderPickerTags(); } }
+    function removePicker(k){ myPickers.delete(k); renderPickerTags(); }
+    function clearAllPickers(){ myPickers.clear(); renderPickerTags(); }
+    function getPickerList(){ return [...myPickers.values()]; }
+    function getPickerNames(){ return getPickerList().map(p=>p.name); }
+    function findPickerByName(name){ const t=normalizeStaffName(name); return getPickerList().find(p=>normalizeStaffName(p.name)===t)||null; }
+    function getPickerStaffId(name){ const p=findPickerByName(name); if(p&&p.staff_id) return p.staff_id; const m=resolveStaffByName(name); return m?m.staff_id||"":""; }
+
+    function renderPickerTags(){
+      const tags=document.getElementById("mp-tags"); if(!tags) return;
+      tags.innerHTML=[...myPickers.entries()].map(([k,p])=>{
+        const h=!!p.staff_id;
+        const lbl=h?`${esc(p.staff_id)} | ${esc(p.name)}`:`${esc(p.name)} <span style="color:var(--red);font-weight:700">(NO ID)</span>`;
+        return `<div class="tag" style="background:${h?"var(--blue-dim)":"var(--red-dim)"};border-color:${h?"var(--blue-lt)":"var(--red-lt)"};color:${h?"var(--blue)":"var(--red)"}"><span>${lbl}</span><span class="tag-x" onclick="removePicker('${escAttr(k)}')">×</span></div>`;
+      }).join("");
+      const missing=getPickerList().filter(p=>!p.staff_id).length;
+      document.getElementById("mp-ct").innerText=myPickers.size+" picker"+(missing?` · ${missing} tanpa Staff ID`:"");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  ZONE WORKLOAD
+    // ═══════════════════════════════════════════════════════
+    function buildZoneWorkload(pool=getAssignablePool()){
+      const map={};
+      pool.forEach(s=>{
+        const zone=String(s.picking_zone||"UNKNOWN").trim()||"UNKNOWN";
+        const prof=getZoneProfile(zone);
+        if(!map[zone]) map[zone]={zone,group:prof.group,target:prof.target,priority:prof.priority,so:0,qty:0,sku:0,rows:[]};
+        map[zone].so++; map[zone].qty+=Number(s.request_quantity||0); map[zone].sku+=Number(s.sku_count||0); map[zone].rows.push(s);
+      });
+      return Object.values(map).map(z=>({...z,need:Math.max(1,Math.ceil(Number(z.qty||0)/Math.max(1,Number(z.target||2400))))}))
+        .sort((a,b)=>Number(a.priority||9)-Number(b.priority||9)||Number(b.qty||0)-Number(a.qty||0)||String(a.zone).localeCompare(String(b.zone)));
+    }
+
+    function zonePlannerHtml(pool=getAssignablePool()){
+      const zones=buildZoneWorkload(pool);
+      if(!zones.length) return `<div class="zone-planner-card"><div class="zone-planner-head"><div><div class="zone-planner-title">Zone Workload Planner</div><div class="zone-planner-sub">Tidak ada SO available sesuai filter.</div></div></div></div>`;
+      const totalSO=zones.reduce((a,z)=>a+z.so,0);
+      const totalQty=zones.reduce((a,z)=>a+z.qty,0);
+      const totalNeed=zones.reduce((a,z)=>a+z.need,0);
+      const pickerCount=getPickerNames().length;
+      const shortage=totalNeed>pickerCount&&pickerCount>0?`<span style="color:var(--red);font-weight:800">Picker kurang ${totalNeed-pickerCount}</span>`:pickerCount>0?`<span style="color:var(--green);font-weight:800">✓ Picker input ${pickerCount}</span>`:`<span style="color:var(--amber);font-weight:800">⚠ Picker belum diinput</span>`;
+      const cards=zones.map(z=>{
+        const coverage=Math.min(100,Math.round((z.qty/Math.max(1,z.target*z.need))*100));
+        const color=z.group==="Chamber"?"var(--amber)":z.group==="Glassdoor"?"var(--teal)":"var(--blue)";
+        return `<div class="zone-plan ${zoneClass(z.zone)}">
+          <div class="zone-plan-top">
+            <div><div class="zone-plan-name">${esc(z.zone)}</div><div class="zone-plan-group">${esc(z.group)}</div></div>
+            <div class="zone-plan-target">Target<br><strong>${Number(z.target).toLocaleString("id-ID")}</strong></div>
+          </div>
+          <div class="zone-plan-metrics">
+            <div class="zone-plan-metric"><div class="zone-plan-mlabel">SO</div><div class="zone-plan-mval">${z.so.toLocaleString("id-ID")}</div></div>
+            <div class="zone-plan-metric"><div class="zone-plan-mlabel">Qty</div><div class="zone-plan-mval">${z.qty.toLocaleString("id-ID")}</div></div>
+            <div class="zone-plan-metric"><div class="zone-plan-mlabel">Need</div><div class="zone-plan-mval">${z.need}P</div></div>
+          </div>
+          <div class="zone-plan-bar"><div class="zone-plan-bar-fill" style="width:${coverage}%;background:${color}"></div></div>
+          <div class="zone-plan-actions">
+            <button class="zone-plan-btn" onclick="viewZoneSO('${escAttr(z.zone)}')">View SO</button>
+            <button class="zone-plan-btn" onclick="suggestSingleZone('${escAttr(z.zone)}')">Suggest</button>
+          </div>
+        </div>`;
+      }).join("");
+      return `<div class="zone-planner-card">
+        <div class="zone-planner-head">
+          <div><div class="zone-planner-title">Zone Workload Planner</div><div class="zone-planner-sub">${totalSO.toLocaleString("id-ID")} SO · ${totalQty.toLocaleString("id-ID")} qty · ideal ${totalNeed} picker · ${shortage}</div></div>
+          <button class="btn-ghost" onclick="generateSmartSuggestion()">🪄 Suggest All</button>
+        </div>
+        <div class="zone-planner-grid">${cards}</div>
+      </div>`;
+    }
+
+    function renderAssignHome(){
+      const container=document.getElementById("ap-right");
+      if(!container||hasAssignmentPreview()) return;
+      container.innerHTML=zonePlannerHtml()+`<div class="empty" style="min-height:200px"><div class="empty-icon">🎯</div><div class="empty-txt">Review workload per zone<br>lalu klik <strong>Smart Suggestion</strong></div></div>`;
+    }
+    function hasAssignmentPreview(){ return Object.values(assignResult||{}).some(d=>d&&Array.isArray(d.soList)&&d.soList.length); }
+
+    function viewZoneSO(zone){
+      const rows=getAssignablePool().filter(s=>String(s.picking_zone||"")===String(zone||"")).sort((a,b)=>Number(b.request_quantity||0)-Number(a.request_quantity||0));
+      const qty=rows.reduce((a,s)=>a+Number(s.request_quantity||0),0);
+      const htmlRows=rows.map(s=>{ const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name); return `<tr><td class="mono">${esc(s.so_number)}</td><td>${esc(s.destination_name||"-")}</td><td>${waveBadge(w)}</td><td><span class="badge ${badgeClass(t)}">${esc(t||"-")}</span></td><td class="mono" style="text-align:right;font-weight:800">${Number(s.request_quantity||0).toLocaleString("id-ID")}</td><td class="mono" style="text-align:right">${Number(s.sku_count||0).toLocaleString("id-ID")}</td></tr>`; }).join("");
+      const bg=document.createElement("div"); bg.className="modal-bg open"; bg.id="zone-detail-modal-bg";
+      bg.innerHTML=`<div class="zone-detail-modal">
+        <div class="detail-head"><div><div class="detail-title">Daftar SO · ${esc(zone)}</div><div class="detail-sub">${rows.length.toLocaleString("id-ID")} SO · ${qty.toLocaleString("id-ID")} qty · target ${getZoneTarget(zone).toLocaleString("id-ID")}/picker</div></div><button class="btn-cancel" onclick="closeZoneDetailModal()">✕ Tutup</button></div>
+        <div class="detail-body"><div class="detail-tbl-wrap"><table class="detail-tbl"><thead><tr><th>SO Number</th><th>Destination</th><th>Wave</th><th>Drop</th><th style="text-align:right">Qty</th><th style="text-align:right">SKU</th></tr></thead><tbody>${htmlRows||'<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:18px">Tidak ada SO.</td></tr>'}</tbody></table></div></div>
+      </div>`;
+      document.body.appendChild(bg);
+    }
+    function closeZoneDetailModal(){ const bg=document.getElementById("zone-detail-modal-bg"); if(bg) bg.remove(); }
+
+    // ═══════════════════════════════════════════════════════
+    //  ALLOCATION LOGIC
+    // ═══════════════════════════════════════════════════════
+    function getInitialWorkload(pList){ const wl={}; pList.forEach(p=>wl[p]=0); soData.forEach(s=>{ if(s.Picker&&wl[s.Picker]!==undefined) wl[s.Picker]+=Number(s.request_quantity||0); }); return wl; }
+
+    function initAssignResult(pList,iw){
+      assignResult={}; assignSkippedRows=[]; assignForcedRows=[];
+      lastBackendAssignedRows=[]; lastBackendAssignSummary=null;
+      pList.forEach(p=>assignResult[p]={picker:p,initialQty:Number(iw[p]||0),newQty:0,totalQty:Number(iw[p]||0),soList:[],zone:"",zoneGroup:"",zoneTarget:2400});
+    }
+
+    function allocateZoneAware(pool,pList,options={}){
+      const iw=getInitialWorkload(pList); initAssignResult(pList,iw);
+      const zones=buildZoneWorkload(pool);
+      const singleZone=options.singleZone||"";
+      const zoneQueue=singleZone?zones.filter(z=>z.zone===singleZone):zones;
+      if(!zoneQueue.length) return {zones:[]};
+      const zoneAlloc={};
+      zoneQueue.forEach(z=>zoneAlloc[z.zone]=[]);
+      let remaining=pList.slice();
+      while(remaining.length&&zoneQueue.some(z=>zoneAlloc[z.zone].length<z.need)){
+        const best=zoneQueue.filter(z=>zoneAlloc[z.zone].length<z.need).sort((a,b)=>{
+          const ap=Number(a.priority||9),bp=Number(b.priority||9);
+          if(ap!==bp) return ap-bp;
+          const ar=Number(a.qty||0)/Math.max(1,Number(a.target||2400)*(zoneAlloc[a.zone].length+1));
+          const br=Number(b.qty||0)/Math.max(1,Number(b.target||2400)*(zoneAlloc[b.zone].length+1));
+          return br-ar||Number(b.qty||0)-Number(a.qty||0);
+        })[0];
+        zoneAlloc[best.zone].push(remaining.shift());
+      }
+      if(singleZone&&remaining.length) zoneAlloc[singleZone].push(...remaining.splice(0));
+      zoneQueue.forEach(z=>{
+        const pickers=zoneAlloc[z.zone]||[];
+        pickers.forEach(p=>{ assignResult[p].zone=z.zone; assignResult[p].zoneGroup=z.group; assignResult[p].zoneTarget=z.target; assignResult[p].totalQty=Number(assignResult[p].initialQty||0); });
+        if(!pickers.length){ z.rows.forEach(s=>assignSkippedRows.push({...s,skip_reason:"NO_PICKER_FOR_ZONE"})); return; }
+        z.rows.slice().sort((a,b)=>Number(b.request_quantity||0)-Number(a.request_quantity||0)||Number(b.sku_count||0)-Number(a.sku_count||0)).forEach(s=>{
+          const sq=Number(s.request_quantity||0);
+          const hard=Number(z.target||2400);
+          const soft=Math.round(hard*1.1);
+          let cands=pickers.filter(p=>Number(assignResult[p].newQty||0)+sq<=hard);
+          let forced=false;
+          if(!cands.length){ cands=pickers.filter(p=>Number(assignResult[p].newQty||0)+sq<=soft); forced=cands.length>0; }
+          if(!cands.length){ assignSkippedRows.push({...s,skip_reason:"ZONE_TARGET_FULL"}); return; }
+          cands.sort((a,b)=>Number(assignResult[a].newQty||0)-Number(assignResult[b].newQty||0)||assignResult[a].soList.length-assignResult[b].soList.length);
+          const best=cands[0];
+          const row=forced?{...s,force_assigned:true}:s;
+          assignResult[best].soList.push(row); assignResult[best].newQty+=sq; assignResult[best].totalQty+=sq;
+          if(forced) assignForcedRows.push({...row,picker:best});
+        });
+      });
+      pList.forEach(p=>{ if(!assignResult[p].zone){ assignResult[p].zone="-"; assignResult[p].zoneGroup="Idle"; assignResult[p].zoneTarget=Number(document.getElementById("target")?.value||2400); } });
+      return {zones:zoneQueue,zoneAlloc};
+    }
+
+    function getPickerCardTarget(d,fb){ return Number(d.zoneTarget||fb||document.getElementById("target")?.value||2400); }
+
+    function suggestSingleZone(zone){
+      const pList=getPickerNames();
+      if(!pList.length){ alert("Isi minimal 1 picker dulu."); return; }
+      const pool=getAssignablePool().filter(s=>String(s.picking_zone||"")===String(zone||""));
+      if(!pool.length){ alert("Tidak ada SO available di zone "+zone); return; }
+      allocateZoneAware(pool,pList,{singleZone:zone});
+      const assigned=Object.values(assignResult).reduce((a,d)=>a+d.soList.length,0);
+      addLog(`Suggest Zone ${zone}: ${assigned} SO · target ${getZoneTarget(zone).toLocaleString("id-ID")}`,"ok");
+      renderResultCards(getZoneTarget(zone));
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  ASSIGN FLOW
+    // ═══════════════════════════════════════════════════════
+    function confirmAssign(){
+      if(!myPickers.size){ alert("Isi minimal 1 nama picker dulu!"); return; }
+      const c=getAssignablePool().length;
+      if(!c){ alert("Gak ada SO NEW yang lolos filter."); return; }
+      document.getElementById("modal-body").innerHTML=`Sistem akan membuat preview assignment berbasis <strong>target zone</strong> untuk <strong>${c} SO</strong> ke <strong>${myPickers.size} picker</strong>.<br><br>Chamber: <strong>1.500</strong>/picker · Ambient/Glassdoor: <strong>2.400</strong>/picker.<br><br>Lanjutkan?`;
+      document.getElementById("modal").classList.add("open");
+    }
+    function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+    function runAssign(){
+      closeModal();
+      const pList=getPickerNames();
+      if(!pList.length){ alert("Isi minimal 1 picker!"); return; }
+      const pool=getAssignablePool();
+      if(!pool.length){ alert("Gak ada SO yang bisa di-assign."); return; }
+      allocateZoneAware(pool,pList);
+      const assigned=Object.values(assignResult).reduce((a,d)=>a+d.soList.length,0);
+      if(assignSkippedRows.length) addLog(`${assignSkippedRows.length} SO skip (target full / no picker)`,"warn");
+      addLog(`Assign Preview: ${assigned} SO · ${assignSkippedRows.length} skipped`,"ok");
+      renderResultCards(2400);
+    }
+    function generateSmartSuggestion(){
+      const pList=getPickerNames();
+      if(!pList.length){ alert("Isi minimal 1 picker dulu!"); return; }
+      const pool=getAssignablePool();
+      if(!pool.length){ alert("Gak ada SO untuk di-assign."); return; }
+      const zones=buildZoneWorkload(pool);
+      const idealPickers=zones.reduce((a,z)=>a+z.need,0);
+      allocateZoneAware(pool,pList);
+      const assigned=Object.values(assignResult).reduce((a,d)=>a+d.soList.length,0);
+      const assignedQty=Object.values(assignResult).reduce((a,d)=>a+Number(d.newQty||0),0);
+      addLog(`Smart Suggestion: ${assigned} SO · ${assignedQty.toLocaleString("id-ID")} qty · ${zones.length} zone`,"ok");
+      renderResultCards(2400);
+      alert(`🪄 Smart Suggestion selesai.\n\nRule:\n- Chamber: 1.500/picker\n- Ambient & Glassdoor: 2.400/picker\n\nZone: ${zones.length}\nIdeal picker: ${idealPickers}\nPicker input: ${pList.length}\nAssigned: ${assigned} SO / ${assignedQty.toLocaleString("id-ID")} qty\nSkipped: ${assignSkippedRows.length} SO\n\nReview dulu sebelum Simpan.`);
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  RENDER RESULT CARDS
+    // ═══════════════════════════════════════════════════════
+    function renderResultCards(tgt){
+      const container=document.getElementById("ap-right");
+      const arr=Object.values(assignResult);
+      if(!arr.length) return;
+      const totalSO=arr.reduce((a,d)=>a+d.soList.length,0);
+      const totalQty=arr.reduce((a,d)=>a+d.newQty,0);
+      const skipSO=assignSkippedRows.length;
+      const skipQty=assignSkippedRows.reduce((a,s)=>a+Number(s.request_quantity||0),0);
+
+      let html=zonePlannerHtml();
+
+      html+=`<div class="result-header">
+        <div><div class="result-title">Hasil Alokasi Zone-Aware</div><div class="result-meta">${totalSO.toLocaleString("id-ID")} SO assigned · ${totalQty.toLocaleString("id-ID")} qty · ${skipSO} skipped · ${arr.length} picker</div></div>
+        <div class="result-actions">
+          <button class="btn-ghost" onclick="copyAssignedGlobal('so',this,event)">📋 Copy All SO</button>
+          <button class="btn-ghost" onclick="copyAssignedGlobal('upload',this,event)">📋 Copy WMS</button>
+          <button class="btn-ghost" onclick="submitToGoogle()" style="background:var(--green);color:#fff;border-color:var(--green);font-weight:700">💾 Simpan ke Sheets</button>
+        </div>
+      </div>`;
+
+      if(skipSO) html+=`<div class="skip-alert">⚠️ ${skipSO} SO / ${skipQty.toLocaleString("id-ID")} qty di-skip (target zone full / picker kurang)</div>`;
+
+      html+=`<div id="picker-grid">`;
+      arr.forEach((d,idx)=>{
+        const cardTarget=getPickerCardTarget(d,tgt);
+        const pctRaw=Math.round((d.totalQty/Math.max(1,cardTarget))*100);
+        const pct=Math.min(100,pctRaw);
+        const isOver=d.totalQty>cardTarget;
+        const barColor=isOver?"var(--red)":pct>80?"var(--amber)":"var(--green)";
+        const accentColor=COLORS[idx%COLORS.length];
+        let zs={};
+        d.soList.forEach(s=>{ const z=s.picking_zone||"Unknown"; if(!zs[z]) zs[z]={so:0,qty:0}; zs[z].so++; zs[z].qty+=Number(s.request_quantity||0); });
+        const zChips=Object.entries(zs).sort((a,b)=>b[1].qty-a[1].qty).map(([z,v])=>`<span class="badge zone-b" style="font-size:9px">${esc(z)} · ${v.so}SO · ${v.qty.toLocaleString("id-ID")}</span>`).join(" ");
+        const sid=getPickerStaffId(d.picker);
+        const trows=d.soList.slice().sort((a,b)=>String(a.picking_zone||"").localeCompare(String(b.picking_zone||""))||Number(b.request_quantity||0)-Number(a.request_quantity||0)).map(s=>{
+          const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name);
+          return `<tr><td class="mono">${esc(s.so_number)}</td><td style="font-weight:500">${esc(s.destination_name||"-")}</td><td><span class="badge zone-b" style="font-size:9px">${esc(s.picking_zone||"-")}</span></td><td>${waveBadge(w)}</td><td><span class="badge ${badgeClass(t)}">${esc(t)}</span></td><td class="mono" style="text-align:right;font-weight:700">${Number(s.request_quantity||0).toLocaleString("id-ID")}${s.force_assigned?` <span class="badge forced">forced</span>`:""}</td></tr>`;
+        }).join("");
+        html+=`<div class="picker-card" data-picker="${escAttr(d.picker)}" data-staff-id="${escAttr(sid)}">
+          <div class="pc-head" onclick="this.parentElement.classList.toggle('open')">
+            <div class="pc-av" style="background:${accentColor}22;color:${accentColor}">${esc(d.picker.slice(0,2).toUpperCase())}</div>
+            <div class="pc-info">
+              <div class="pc-name">${esc(sid?sid+" | ":"")}${esc(d.picker)}</div>
+              <div class="pc-meta">${d.zone&&d.zone!=="-"?esc(d.zone)+" · ":""}${d.zoneGroup?esc(d.zoneGroup)+" · ":""}${d.soList.length} SO · ${d.newQty.toLocaleString("id-ID")} qty</div>
+            </div>
+            <div class="pc-right">
+              <div style="text-align:right"><div class="pc-qty" style="color:${accentColor}">${d.totalQty.toLocaleString("id-ID")}</div><div class="pc-pct" style="color:${barColor}">${pctRaw}% target</div></div>
+              <div class="chevron">▼</div>
+            </div>
+          </div>
+          <div class="pc-bar"><div class="bar-bg"><div class="bar-fg" style="width:${pct}%;background:${barColor}"></div></div><div class="bar-lbl">Beban: ${d.initialQty.toLocaleString("id-ID")} | Baru: +${d.newQty.toLocaleString("id-ID")}</div></div>
+          <div class="pc-detail">
+            <div style="padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg3)">
+              <div style="display:flex;gap:4px;flex-wrap:wrap">${zChips||'<span class="mono" style="color:var(--text3)">No zone</span>'}</div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button class="copy-btn" onclick="copyAssignedPicker('so',this,event)">📋 SO</button>
+                <button class="copy-btn" onclick="copyAssignedPicker('upload',this,event)">📋 WMS</button>
+                <button class="copy-btn" onclick="downloadAssignedPickerCSV(this,event)">📥 CSV</button>
+                <button class="copy-btn" onclick="clearPickerAssignment('${escAttr(d.picker)}',event)" style="color:var(--red);border-color:var(--red-lt)">✕ Clear</button>
+              </div>
+            </div>
+            <div style="overflow:auto;max-height:400px"><table><thead><tr><th>SO Number</th><th>Destination</th><th>Zone</th><th>Wave</th><th>Drop</th><th style="text-align:right">Qty</th></tr></thead><tbody>${trows}</tbody></table></div>
+          </div>
+        </div>`;
+      });
+      html+=`</div>`;
+      container.innerHTML=html;
+      anime({ targets:"#picker-grid .picker-card", opacity:[0,1], translateY:[12,0], delay:anime.stagger(50), easing:"easeOutQuad", duration:350 });
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  CLEAR PICKER ASSIGNMENT
+    // ═══════════════════════════════════════════════════════
+    function clearPickerAssignment(picker,e){
+      if(e) e.stopPropagation();
+      if(!confirm(`Clear assignment untuk picker: ${picker}?`)) return;
+      if(assignResult[picker]){ assignResult[picker].soList=[]; assignResult[picker].newQty=0; assignResult[picker].totalQty=assignResult[picker].initialQty||0; }
+      renderResultCards(2400);
+      addLog(`Assignment cleared for picker: ${picker}`,"warn");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  COPY & DOWNLOAD
+    // ═══════════════════════════════════════════════════════
+    function extractWmsSoId(s){ return String(s||"").replace(/\D/g,"").slice(-7).padStart(7,"0"); }
+    function buildWmsCsvText(rows){ const out=["error_message;so_id;staff_id"]; rows.forEach(x=>out.push([csvEscape(""),csvEscape(extractWmsSoId(x.so.so_number)),csvEscape(x.staff_id||"")].join(";"))); return out.join("\n"); }
+    function buildSOCopyText(rows){ return rows.map(x=>x.so.so_number).join("\n"); }
+    function buildUploadCopyText(rows){ const out=["error_message;so_id;staff_id"]; rows.forEach(x=>out.push(["",extractWmsSoId(x.so.so_number),x.staff_id||""].join(";"))); return out.join("\n"); }
+
+    function buildAssignedRows(){ const rows=[]; Object.values(assignResult).forEach(d=>{ const sid=getPickerStaffId(d.picker); d.soList.forEach(s=>rows.push({picker:d.picker,staff_id:sid,so:s})); }); return rows; }
+    function buildBackendAssignedRows(){ return (lastBackendAssignedRows||[]).map(x=>({picker:x.picker||x.local_picker||"",staff_id:x.staff_id||x.local_staff_id||"",so:{...x,so_number:x.so_number,WAVE:x.wave||x.WAVE||"",request_quantity:Number(x.qty||x.request_quantity||0),destination_name:x.destination||x.destination_name||"",picking_zone:x.zone||x.picking_zone||""}})); }
+
+    function copyRawText(btn,txt){ if(!txt){ alert("Tidak ada data."); return; } if(navigator.clipboard?.writeText) { navigator.clipboard.writeText(txt).then(()=>markCopied(btn)).catch(()=>fallbackCopy(btn,txt)); } else fallbackCopy(btn,txt); }
+    function fallbackCopy(btn,txt){ const t=document.createElement("textarea"); t.value=txt; t.style.position="fixed"; document.body.appendChild(t); t.focus(); t.select(); try{ document.execCommand("copy"); markCopied(btn); }catch(e){ alert("Gagal copy."); } document.body.removeChild(t); }
+    function markCopied(btn){ if(!btn) return; const old=btn.dataset.oldText||btn.innerText; btn.dataset.oldText=old; btn.innerText="✓ Copied!"; btn.classList.add("copied"); setTimeout(()=>{ btn.innerText=old; btn.classList.remove("copied"); delete btn.dataset.oldText; },1500); }
+
+    function copyAssignedGlobal(mode,btn,e){ if(e) e.stopPropagation(); const rows=buildAssignedRows(); if(!rows.length){ alert("Belum ada assign."); return; } copyRawText(btn,mode==="upload"?buildUploadCopyText(rows):buildSOCopyText(rows)); }
+    function copyAssignedPicker(mode,btn,e){ if(e) e.stopPropagation(); const card=btn.closest(".picker-card"); const picker=card?card.dataset.picker:""; const d=assignResult[picker]; if(!d||!d.soList?.length){ alert("Picker ini belum punya SO."); return; } const rows=d.soList.map(s=>({picker,staff_id:getPickerStaffId(picker),so:s})); copyRawText(btn,mode==="upload"?buildUploadCopyText(rows):buildSOCopyText(rows)); }
+    function downloadAssignedPickerCSV(btn,e){ if(e) e.stopPropagation(); const card=btn.closest(".picker-card"); const picker=card?card.dataset.picker:""; const d=assignResult[picker]; if(!d||!d.soList?.length){ alert("Picker ini belum punya SO."); return; } const rows=d.soList.map(s=>({picker,staff_id:getPickerStaffId(picker),so:s})); downloadBlobFile(buildWmsCsvText(rows),"wms_pgs_"+picker.replace(/[^A-Za-z0-9]+/g,"_")+"_"+new Date().toISOString().slice(0,10)+".csv"); }
+    function downloadBlobFile(text,filename){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"})); a.download=filename; a.style.display="none"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },3000); }
+
+    function getCsvWaveKey(row){ return String((row.so&&(row.so.WAVE||row.so.wave))||row.wave||row.WAVE||"NO WAVE").trim()||"NO WAVE"; }
+    function getCsvTypeKey(row){ const raw=String((row.so&&(row.so.type||row.so.TYPE||row.so.local_type))||row.type||row.TYPE||"NO TYPE").trim()||"NO TYPE"; const k=raw.toUpperCase().replace(/\s+/g," ").trim(); if(k.includes("DROP 1")) return "DROP 1"; if(k.includes("DROP 2")) return "DROP 2"; if(k.includes("DROP 3")) return "DROP 3"; if(k.includes("DROP 4")) return "DROP 4"; return raw; }
+    function safeFilePart(v){ return String(v||"unknown").toLowerCase().replace(/\s+/g,"_").replace(/[^a-z0-9_]+/g,"").replace(/^_+|_+$/g,"")||"unknown"; }
+    function typeOrderNum(t){ const k=String(t||"").toUpperCase(); if(k.includes("DROP 1")) return 1; if(k.includes("DROP 2")) return 2; if(k.includes("DROP 3")) return 3; if(k.includes("DROP 4")) return 4; return 9; }
+
+    function downloadCSV(){
+      const rows=buildBackendAssignedRows();
+      if(!rows.length){ alert("Belum ada assigned dari backend. Klik Simpan ke Sheets dulu."); return; }
+      const grouped={}; const waveOrderNum=w=>{ const m=String(w||"").match(/\d+/); return m?Number(m[0]):999; };
+      rows.forEach(r=>{ const wave=getCsvWaveKey(r); const type=getCsvTypeKey(r); const key=`${wave}|||${type}`; if(!grouped[key]) grouped[key]={wave,type,rows:[]}; grouped[key].rows.push(r); });
+      Object.values(grouped).sort((a,b)=>waveOrderNum(a.wave)-waveOrderNum(b.wave)||typeOrderNum(a.type)-typeOrderNum(b.type)).forEach(g=>downloadBlobFile(buildWmsCsvText(g.rows),`wms_pgs_${safeFilePart(g.wave)}_${safeFilePart(g.type)}_${new Date().toISOString().slice(0,10)}.csv`));
+      addLog(`CSV downloaded: ${Object.keys(grouped).length} files`,"ok");
+    }
+
+    function exportSOCSV(){
+      const tbody=document.getElementById("so-tbody"); if(!tbody) return;
+      const rows=[["SO Number","Tujuan","Wave","Drop","Zone","Status","Picker","Staff ID","Req Qty","SKU"]];
+      soData.forEach(s=>{ const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name); rows.push([s.so_number||"",s.destination_name||"",w,t,s.picking_zone||"",s.status||"",s.Picker||"",s.staff_id||"",s.request_quantity||0,s.sku_count||0]); });
+      downloadBlobFile(rows.map(r=>r.map(csvEscape).join(",")).join("\n"),"data_so_pgs_"+new Date().toISOString().slice(0,10)+".csv");
+      addLog("Export SO CSV: "+soData.length+" rows","ok");
+    }
+    function exportPickerCSV(){
+      const tbody=document.getElementById("picker-tbody"); if(!tbody) return;
+      const rows=[["Staff ID","Picker","Total SO","Ratio SO","Prod Qty","Target","Achievement %"]];
+      let pm={};
+      getDashboardFilteredData().forEach(s=>{ if(!s.Picker) return; if(!pm[s.Picker]) pm[s.Picker]={so:0,qty:0,staff_id:""}; if(s.staff_id&&!pm[s.Picker].staff_id) pm[s.Picker].staff_id=s.staff_id; pm[s.Picker].so++; pm[s.Picker].qty+=s.request_quantity; });
+      Object.keys(pm).sort((a,b)=>pm[b].qty-pm[a].qty).forEach(p=>{ const d=pm[p]; const ach=Math.round((d.qty/2400)*100); rows.push([d.staff_id||"",p,d.so,Math.round(d.qty/d.so),d.qty,2400,ach+"%"]); });
+      downloadBlobFile(rows.map(r=>r.map(csvEscape).join(",")).join("\n"),"summary_picker_pgs_"+new Date().toISOString().slice(0,10)+".csv");
+      addLog("Export Picker CSV","ok");
+    }
+    function exportPickerDetailCSV(){
+      if(!activePickerDetail) return;
+      const rows=[["SO Number","Destination","Wave","Zone","Status","Qty"]];
+      (activePickerDetail.so_list||[]).forEach(s=>{ const w=s.WAVE||getWave(s.destination_name); rows.push([s.so_number||"",s.destination_name||"",w,s.picking_zone||"",s.status||"",s.request_quantity||0]); });
+      downloadBlobFile(rows.map(r=>r.map(csvEscape).join(",")).join("\n"),"detail_picker_"+safeFilePart(activePickerDetail.picker)+"_"+new Date().toISOString().slice(0,10)+".csv");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  SUBMIT TO GOOGLE
+    // ═══════════════════════════════════════════════════════
+    async function submitToGoogle(){
+      if(isPreviewSandbox()){ alert("Preview mode: upload dimatikan."); return; }
+      const payload=[]; Object.values(assignResult).forEach(d=>{ const sid=getPickerStaffId(d.picker); d.soList.forEach(s=>payload.push({so_number:s.so_number,picker:d.picker,staff_id:sid})); });
+      if(!payload.length){ alert("Belum ada SO hasil alokasi."); return; }
+      const btn=document.querySelector('[onclick="submitToGoogle()"]');
+      const old=btn?btn.innerText:"";
+      if(btn){ btn.innerText="Locking…"; btn.style.opacity="0.6"; btn.disabled=true; }
+      try{
+        const r=await fetch(GAS+"?t="+Date.now(),{method:"POST",cache:"no-store",body:JSON.stringify({action:"assignBatch",rows:payload,assigned_by:"PLAYMAKER_PGS_V2"})});
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        const res=await r.json();
+        if(res.status!=="success") throw new Error(res.error||res.message||"Backend failed.");
+        const assigned=Array.isArray(res.assigned)?res.assigned:[];
+        const conflict=Array.isArray(res.conflict)?res.conflict:[];
+        const skipped=Array.isArray(res.skipped)?res.skipped:[];
+        const sum=res.summary||{requested:payload.length,assigned:assigned.length,conflict:conflict.length,skipped:skipped.length};
+        lastBackendAssignedRows=assigned; lastBackendAssignSummary={batch_id:res.batch_id||"",...sum};
+        addLog(`Lock OK · batch ${res.batch_id||"-"} · assigned ${sum.assigned||0} · conflict ${sum.conflict||0}`,conflict.length?"warn":"ok");
+        let msg=`Backend lock selesai.\n\nBatch: ${res.batch_id||"-"}\nRequested: ${sum.requested||payload.length}\nAssigned: ${sum.assigned||0}\nConflict: ${sum.conflict||0}\nSkipped: ${sum.skipped||0}`;
+        if(conflict.length){ const preview=conflict.slice(0,8).map(x=>`- ${x.so_number||"-"} · ${x.reason||"CONFLICT"}${x.locked_by?" · locked by "+x.locked_by:""}`).join("\n"); msg+=`\n\nConflict sample:\n${preview}`; if(conflict.length>8) msg+=`\n... +${conflict.length-8} lagi`; }
+        alert(msg);
+        document.getElementById("ap-right").innerHTML=`<div class="empty"><div class="empty-icon" style="color:${conflict.length?"var(--amber)":"var(--green)"};opacity:1">${conflict.length?"⚠️":"✅"}</div><div class="empty-txt" style="color:${conflict.length?"var(--amber)":"var(--green)"}"><strong>${conflict.length?"LOCK PARTIAL":"LOCK BERHASIL"}</strong><br>Assigned: ${sum.assigned||0} · Conflict: ${sum.conflict||0} · Skipped: ${sum.skipped||0}<br>Batch: ${esc(res.batch_id||"-")}<br><br><div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="btn-ghost" onclick="downloadCSV()">📥 Download CSV</button></div></div></div>`;
+        if(!isPreviewSandbox()) setTimeout(loadData,1500);
+      }catch(e){
+        addLog("Assign error: "+(e.message||e),"err"); alert("Error: "+(e.message||e));
+        if(btn){ btn.innerText=old; btn.style.opacity="1"; btn.disabled=false; }
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  TABLE RENDER
+    // ═══════════════════════════════════════════════════════
+    function setF(status,el){ tblStatus=status; document.querySelectorAll(".pill").forEach(p=>p.classList.remove("on")); el.classList.add("on"); renderTable(); }
+    function resetSOFilter(){ ["so-search","sf-wave","sf-type","sf-zone","sf-picker"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; }); renderTable(); }
+
+    function renderTable(){
+      populateTableFilters();
+      const tbody=document.getElementById("so-tbody"); if(!tbody) return;
+      const q=(document.getElementById("so-search").value||"").toLowerCase();
+      const wv=document.getElementById("sf-wave").value;
+      const tp=document.getElementById("sf-type").value;
+      const zn=document.getElementById("sf-zone").value;
+      const pk=document.getElementById("sf-picker").value;
+      const filtered=soData.filter(s=>{
+        const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name);
+        const ms=tblStatus==="ALL"||s.status===tblStatus;
+        const mq=!q||(s.so_number||"").toLowerCase().includes(q)||(s.destination_name||"").toLowerCase().includes(q)||(s.picking_zone||"").toLowerCase().includes(q);
+        return ms&&mq&&(!wv||w===wv)&&(!tp||t===tp)&&(!zn||s.picking_zone===zn)&&(!pk||s.Picker===pk);
+      });
+      const ha=q||wv||tp||zn||pk;
+      document.getElementById("active-filter-badge").style.display=ha?"block":"none";
+      document.getElementById("tbl-ct").innerText=filtered.length+" SO terfilter";
+      tbody.innerHTML=filtered.map(s=>{
+        const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name);
+        let sc="s-oth"; if(s.status==="NEW") sc="s-new"; else if(s.status==="PICKING") sc="s-prog"; else if(["PACKING","STAGING","LOADING"].includes(s.status)) sc="s-done"; else if(s.status==="READY TO SHIP") sc="s-del";
+        const lockBadge=s.locked?` <span class="badge locked" title="${escAttr(s.sync_state||"")}">LOCKED</span>`:"";
+        const pickerText=s.Picker||(s.locked?s.local_picker||"LOCAL":"-");
+        const staffText=s.staff_id||(s.locked?s.local_staff_id||"-":"-");
+        return `<tr><td class="mono">${esc(s.so_number)}${lockBadge}</td><td style="font-weight:500">${esc(s.destination_name)}</td><td>${waveBadge(w)}</td><td><span class="badge ${badgeClass(t)}">${esc(t)}</span></td><td><span class="badge zone-b" style="font-size:9px">${esc(s.picking_zone||"-")}</span></td><td><span class="badge ${sc}">${esc(s.status)}</span></td><td class="mono" style="font-weight:700;color:var(--blue)">${esc(pickerText)}</td><td class="mono" style="color:var(--text2)">${esc(staffText)}</td><td class="mono" style="text-align:right;font-weight:700">${s.request_quantity.toLocaleString("id-ID")}</td><td class="mono" style="text-align:right;color:var(--text3)">${s.sku_count}</td></tr>`;
+      }).join("");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  DASHBOARD
+    // ═══════════════════════════════════════════════════════
+    function getDashboardFilteredData(){
+      const wv=document.getElementById("dash-wave")?.value||"";
+      const tp=document.getElementById("dash-type")?.value||"";
+      const zn=document.getElementById("dash-zone")?.value||"";
+      const st=document.getElementById("dash-status")?.value||"";
+      return soData.filter(s=>{ const w=s.WAVE||getWave(s.destination_name); const t=s.type||getType(s.destination_name); const status=String(s.status||"").toUpperCase().trim(); return (!wv||w===wv)&&(!tp||t===tp)&&(!zn||s.picking_zone===zn)&&(!st||status===st); });
+    }
+    function resetDashboardFilters(){ ["dash-wave","dash-type","dash-zone","dash-status"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; }); renderDashboard(); }
+    function setDashboardStatusFilter(status){ const el=document.getElementById("dash-status"); if(el) el.value=status||""; renderDashboard(); }
+
+    function renderDashboard(){
+      if(!soData.length) return;
+      if(!dashFiltersReady) populateDashboardFilters();
+      const dd=getDashboardFilteredData();
+      const badge=document.getElementById("dash-filter-badge");
+      const active=["dash-wave","dash-type","dash-zone","dash-status"].map(id=>document.getElementById(id)?.value).filter(Boolean);
+      if(badge) badge.textContent=active.length?`Filtered: ${dd.length.toLocaleString("id-ID")} / ${soData.length.toLocaleString("id-ID")} SO`:`All data: ${soData.length.toLocaleString("id-ID")} SO`;
+      if(!dd.length){ ["d-ratio","d-qty","d-so","d-prog","d-fr","d-drop1","d-drop2","d-drop3","d-risk-zone","d-risk-zone-sub","d-avg-sku","d-avg-qty"].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerText=id==="d-risk-zone"?"-":"0"; }); renderStatusMonitoring([]); renderPickerProgressControl([]); const pb=document.getElementById("picker-tbody"); if(pb) pb.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--text3)">Tidak ada data</td></tr>`; return; }
+      let tq=0,pq=0,iq=0,tsk=0;
+      let wso={},wqty={},rc={},zw={};
+      // FIX: use DROP 1/2/3 keys correctly
+      let dropCounts={"DROP 1":0,"DROP 2":0,"DROP 3":0,"DROP 4":0,"Other":0};
+      getAllWaves().forEach(w=>{ wso[w]=0; wqty[w]=0; });
+      dd.forEach(s=>{
+        const req=Number(s.request_quantity||0), inc=Number(s.incoming_quantity||0), sku=Number(s.sku_count||0);
+        const st=String(s.status||"NEW").toUpperCase().trim();
+        tq+=req; iq+=inc; tsk+=sku;
+        if(st!=="NEW") pq+=req;
+        const w=s.WAVE||getWave(s.destination_name);
+        if(wso[w]!==undefined){ wso[w]++; wqty[w]+=req; }
+        const z=s.picking_zone||"UNZONED"; zw[z]=(zw[z]||0)+req;
+        const t=s.type||getType(s.destination_name);
+        if(dropCounts[t]!==undefined) dropCounts[t]++; else dropCounts["Other"]++;
+        rc[st]=(rc[st]||0)+1;
+      });
+      const sz=Object.keys(zw).sort((a,b)=>zw[b]-zw[a]).slice(0,6);
+      const rz=sz[0]||"-";
+      const setText=(id,val)=>{ const el=document.getElementById(id); if(el) el.innerText=val; };
+      setText("d-ratio",Math.round(tq/dd.length)||0);
+      setText("d-qty",tq.toLocaleString("id-ID"));
+      setText("d-so",dd.length);
+      setText("d-prog",(tq?Math.round((pq/tq)*100):0)+"%");
+      setText("d-fr",(tq?((iq/tq)*100).toFixed(1):"0.0")+"%");
+      // FIX: correct DROP keys
+      setText("d-drop1",(dropCounts["DROP 1"]||0).toLocaleString("id-ID"));
+      setText("d-drop2",(dropCounts["DROP 2"]||0).toLocaleString("id-ID"));
+      setText("d-drop3",(dropCounts["DROP 3"]||0).toLocaleString("id-ID"));
+      setText("d-risk-zone",rz);
+      setText("d-risk-zone-sub",(zw[rz]||0).toLocaleString("id-ID")+" qty");
+      setText("d-avg-sku",dd.length?(tsk/dd.length).toFixed(1):"0.0");
+      setText("d-avg-qty",(dd.length?Math.round(tq/dd.length):0).toLocaleString("id-ID")+" avg qty/SO");
+      renderStatusMonitoring(dd);
+      const wl=Object.keys(wso).filter(w=>wso[w]>0||wqty[w]>0);
+      buildChart("c-wave-so","bar",wl,wl.map(w=>wso[w]),"SO Count","#2563EB");
+      buildChart("c-wave-qty","line",wl,wl.map(w=>wqty[w]),"Qty Pcs","#16A34A");
+      buildChart("c-zone-workload","bar",sz,sz.map(z=>zw[z]),"Total Qty","#7C3AED");
+      buildChart("c-remarks","doughnut",Object.keys(rc),Object.values(rc),"",COLORS);
+      // Picker summary
+      let pm={};
+      dd.forEach(s=>{ if(!s.Picker) return; if(!pm[s.Picker]) pm[s.Picker]={so:0,qty:0,staff_id:""}; if(s.staff_id&&!pm[s.Picker].staff_id) pm[s.Picker].staff_id=s.staff_id; pm[s.Picker].so++; pm[s.Picker].qty+=s.request_quantity; });
+      const pb=document.getElementById("picker-tbody");
+      if(!Object.keys(pm).length){ pb.innerHTML=`<tr><td colspan="7" style="text-align:center;color:var(--text3)">Belum ada data picker</td></tr>`; }
+      else { pb.innerHTML=Object.keys(pm).sort((a,b)=>pm[b].qty-pm[a].qty).map(p=>{ const d=pm[p]; const ach=Math.round((d.qty/2400)*100); const ac=achievementClass(ach); const al=ach>=120?`${ach}% · overload`:ach>=100?`${ach}% · ✓`:ach>=80?`${ach}% · watch`:`${ach}% · low`; return `<tr><td class="mono" style="font-weight:600;color:var(--text2)">${esc(d.staff_id||getPickerStaffId(p)||"-")}</td><td style="font-weight:600">${esc(p)}</td><td class="mono" style="text-align:right">${d.so}</td><td class="mono" style="text-align:right">${Math.round(d.qty/d.so)}</td><td class="mono" style="text-align:right;font-weight:700;color:var(--green)">${d.qty.toLocaleString("id-ID")}</td><td class="mono" style="text-align:right;color:var(--text3)">2.400</td><td class="mono ${ac}" style="text-align:right;font-weight:700">${al}</td></tr>`; }).join(""); }
+      renderPickerProgressControl(dd);
+      addLog("Dashboard rendered · "+dd.length+"/"+soData.length+" SO","info");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  STATUS MONITORING
+    // ═══════════════════════════════════════════════════════
+    function renderStatusMonitoring(rows){
+      const body=document.getElementById("status-monitor-body"); const sub=document.getElementById("status-monitor-sub"); if(!body) return;
+      const totalSO=rows.length,totalQty=rows.reduce((s,r)=>s+Number(r.request_quantity||0),0);
+      const bucket={}; let openSO=0,openQty=0,closedSO=0,closedQty=0;
+      rows.forEach(s=>{ const st=String(s.status||"NEW").toUpperCase().trim()||"NEW"; const req=Number(s.request_quantity||0); if(!bucket[st]) bucket[st]={so:0,qty:0}; bucket[st].so++; bucket[st].qty+=req; if(isClosedStatus(st)){ closedSO++; closedQty+=req; } else { openSO++; openQty+=req; } });
+      const setText=(id,val)=>{ const el=document.getElementById(id); if(el) el.textContent=val; };
+      setText("sm-open-so",openSO.toLocaleString("id-ID")); setText("sm-open-qty",openQty.toLocaleString("id-ID"));
+      setText("sm-closed-so",closedSO.toLocaleString("id-ID")); setText("sm-closed-qty",closedQty.toLocaleString("id-ID"));
+      if(sub) sub.textContent=`${totalSO.toLocaleString("id-ID")} SO · ${totalQty.toLocaleString("id-ID")} qty`;
+      const entries=Object.keys(bucket).sort((a,b)=>statusSortRank(a)-statusSortRank(b));
+      if(!entries.length){ body.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--text3)">Tidak ada data.</td></tr>`; return; }
+      body.innerHTML=entries.map(st=>{ const d=bucket[st]; const pct=totalSO?(d.so/totalSO)*100:0; const avg=d.so?Math.round(d.qty/d.so):0; return `<tr><td><button class="status-name-btn" onclick="setDashboardStatusFilter('${escAttr(st)}')">${esc(st)}</button></td><td class="mono" style="text-align:right;font-weight:800">${d.so.toLocaleString("id-ID")}</td><td class="mono" style="text-align:right;font-weight:800;color:var(--green)">${d.qty.toLocaleString("id-ID")}</td><td class="mono" style="text-align:right">${pct.toFixed(1)}%</td><td><div class="status-bar-bg"><div class="status-bar-fg" style="width:${Math.max(2,pct).toFixed(1)}%"></div></div></td><td class="mono" style="text-align:right">${avg.toLocaleString("id-ID")}</td></tr>`; }).join("");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  CHART
+    // ═══════════════════════════════════════════════════════
+    function buildChart(id,type,labels,data,label,colors){
+      if(charts[id]) charts[id].destroy();
+      const ctx=document.getElementById(id)?.getContext("2d"); if(!ctx) return;
+      const isZ=id==="c-zone-workload";
+      const isDark=document.body.classList.contains("dark");
+      const gridColor=isDark?"rgba(255,255,255,.06)":"rgba(0,0,0,.06)";
+      const tickColor=isDark?"#64748B":"#94A3B8";
+      charts[id]=new Chart(ctx,{type,data:{labels,datasets:[{label,data,backgroundColor:colors,borderColor:Array.isArray(colors)?"rgba(255,255,255,.8)":colors,borderWidth:1,fill:type==="line"?"start":false,tension:.3}]},options:{indexAxis:isZ?"y":"x",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:type==="doughnut",position:"right",labels:{boxWidth:10,font:{size:10},color:tickColor}}},scales:type==="doughnut"?{}:{x:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor}},y:{grid:{color:gridColor},ticks:{font:{size:10},color:tickColor}}}}});
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  PICKER PROGRESS CONTROL
+    // ═══════════════════════════════════════════════════════
+    function pickerStatusBucket(status){ const st=String(status||"").trim().toUpperCase(); return st==="PICKING"?"picking":"done"; }
+    function getPickerProgressRows(rows){
+      const src=Array.isArray(rows)?rows:getDashboardFilteredData();
+      const map=new Map();
+      src.forEach(s=>{
+        const picker=String(s.Picker||s.picker||"").trim(); if(!picker) return;
+        const staffId=String(s.staff_id||s.StaffID||s["Staff ID"]||"").trim();
+        const key=(staffId?""+staffId:"NOID")+"__"+picker;
+        const bucket=pickerStatusBucket(s.status);
+        const req=Number(s.request_quantity||0)||0;
+        if(!map.has(key)) map.set(key,{key,picker,staff_id:staffId,assigned_so:0,picking_so:0,done_so:0,assigned_qty:0,done_qty:0,so_list:[],remaining_list:[]});
+        const d=map.get(key);
+        d.assigned_so++; d.assigned_qty+=req; d.so_list.push(s);
+        if(bucket==="picking"){ d.picking_so++; d.remaining_list.push(s); } else { d.done_so++; d.done_qty+=req; }
+      });
+      pickerProgressRows=[...map.values()].map(d=>{ d.remaining_so=d.picking_so; d.remaining_qty=(d.remaining_list||[]).reduce((a,s)=>a+(Number(s.request_quantity||0)||0),0); d.progress_pct=d.assigned_so?Math.round((d.done_so/d.assigned_so)*1000)/10:0; return d; }).sort((a,b)=>b.remaining_so-a.remaining_so||b.assigned_qty-a.assigned_qty);
+      return pickerProgressRows;
+    }
+
+    function renderPickerProgressControl(rows){
+      const tbody=document.getElementById("picker-progress-tbody"); if(!tbody) return;
+      const data=getPickerProgressRows(rows);
+      const q=String(document.getElementById("picker-progress-search")?.value||"").toLowerCase().trim();
+      const filter=String(document.getElementById("picker-progress-filter")?.value||"").trim();
+      const filtered=data.filter(d=>{ const match=!q||String(d.picker||"").toLowerCase().includes(q)||String(d.staff_id||"").toLowerCase().includes(q); const fmatch=!filter||(filter==="remaining"&&d.remaining_so>0)||(filter==="picking"&&d.picking_so>0)||(filter==="done"&&d.assigned_so>0&&d.remaining_so===0); return match&&fmatch; });
+      if(!filtered.length){ tbody.innerHTML='<tr><td colspan="9" style="text-align:center;color:var(--text3);padding:18px">Tidak ada data picker sesuai filter.</td></tr>'; return; }
+      tbody.innerHTML=filtered.map(d=>{ const pct=Number(d.progress_pct||0); const barClass=pct>=80?"pp-good":pct>=50?"pp-watch":"pp-bad"; const remBadge=d.remaining_so>0?"remaining":"done"; return `<tr><td><div class="pp-name">${esc(d.picker)}</div><div class="pp-staff">${esc(d.staff_id||"-")}</div></td><td class="pp-num"><span class="pp-badge assigned">${d.assigned_so}</span></td><td class="pp-num"><span class="pp-badge picking">${d.picking_so}</span></td><td class="pp-num"><span class="pp-badge done">${d.done_so}</span></td><td class="pp-num"><span class="pp-badge ${remBadge}">${d.remaining_so}</span></td><td class="pp-num">${Number(d.assigned_qty||0).toLocaleString("id-ID")}</td><td class="pp-num">${Number(d.remaining_qty||0).toLocaleString("id-ID")}</td><td class="pp-progress"><div class="pp-progress-top"><span>${pct.toFixed(1)}%</span><span>${d.done_so}/${d.assigned_so}</span></div><div class="pp-bar"><div class="pp-bar-fill ${barClass}" style="width:${Math.min(100,pct)}%"></div></div></td><td><button type="button" class="pp-action pp-detail-btn" data-picker-key="${escAttr(d.key)}">Lihat SO</button></td></tr>`; }).join("");
+    }
+
+    function filterPickerSummary(){
+      const q=String(document.getElementById("picker-summary-search")?.value||"").toLowerCase().trim();
+      document.querySelectorAll("#picker-tbody tr").forEach(tr=>{ tr.style.display=!q||tr.textContent.toLowerCase().includes(q)?"":" none"; });
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  PICKER PROGRESS MODAL
+    // ═══════════════════════════════════════════════════════
+    function showPickerProgressDetail(key){
+      key=decodeURIComponent(String(key||""));
+      const d=(pickerProgressRows||[]).find(x=>x.key===key); if(!d) return;
+      activePickerDetail=d;
+      const bg=document.getElementById("picker-progress-modal"); if(!bg) return;
+      document.getElementById("pp-modal-title").innerText="Daftar SO · "+d.picker;
+      document.getElementById("pp-modal-sub").innerText=`${d.assigned_so} SO · ${Number(d.assigned_qty||0).toLocaleString("id-ID")} qty · ${d.staff_id||"-"}`;
+      const search=document.getElementById("pp-so-search"); if(search) search.value="";
+      const status=document.getElementById("pp-status-filter"); if(status) status.value="";
+      populatePickerProgressModalFilters(d.so_list||[]);
+      renderPickerProgressModalRows();
+      bg.classList.add("open");
+    }
+    function closePickerProgressModal(){ const bg=document.getElementById("picker-progress-modal"); if(bg) bg.classList.remove("open"); }
+    function populatePickerProgressModalFilters(list){
+      const waveSel=document.getElementById("pp-wave-filter"); const zoneSel=document.getElementById("pp-zone-filter");
+      if(waveSel){ const waves=[...new Set((list||[]).map(s=>s.WAVE||getWave(s.destination_name)).filter(Boolean))].sort((a,b)=>(waveRank(a)||999)-(waveRank(b)||999)); waveSel.innerHTML='<option value="">Wave semua</option>'+waves.map(w=>`<option value="${escAttr(w)}">${esc(w)}</option>`).join(""); }
+      if(zoneSel){ const zones=[...new Set((list||[]).map(s=>s.picking_zone||"").filter(Boolean))].sort(); zoneSel.innerHTML='<option value="">Zone semua</option>'+zones.map(z=>`<option value="${escAttr(z)}">${esc(z)}</option>`).join(""); }
+    }
+    function resetPickerProgressModalFilter(){ ["pp-so-search","pp-status-filter","pp-wave-filter","pp-zone-filter"].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=""; }); renderPickerProgressModalRows(); }
+    function renderPickerProgressModalRows(){
+      function statusClass(status){ const s=String(status||"").toUpperCase().trim(); if(s==="NEW") return "s-new"; if(s==="PICKING") return "s-prog"; if(["COMPLETED","PACKING","STAGING","LOADING"].includes(s)) return "s-done"; if(s==="READY TO SHIP") return "s-del"; return "s-oth"; }
+      const d=activePickerDetail; const tbody=document.getElementById("pp-modal-tbody"); const countEl=document.getElementById("pp-modal-count"); if(!d||!tbody) return;
+      const q=String(document.getElementById("pp-so-search")?.value||"").toLowerCase().trim();
+      const st=String(document.getElementById("pp-status-filter")?.value||"").toUpperCase().trim();
+      const wv=String(document.getElementById("pp-wave-filter")?.value||"").trim();
+      const zn=String(document.getElementById("pp-zone-filter")?.value||"").trim();
+      const list=[...(d.so_list||[])].filter(s=>{ const so=String(s.so_number||"").toLowerCase(); const dest=String(s.destination_name||"").toLowerCase(); const zoneRaw=String(s.picking_zone||""); const zone=zoneRaw.toLowerCase(); const status=String(s.status||"").toUpperCase().trim(); const wave=String(s.WAVE||getWave(s.destination_name)||"").trim(); const matchSearch=!q||so.includes(q)||dest.includes(q)||zone.includes(q); return matchSearch&&(!st||status===st)&&(!wv||wave===wv)&&(!zn||zoneRaw===zn); }).sort((a,b)=>{ const wa=WAVE_ORDER[a.WAVE]||waveRank(a.WAVE); const wb=WAVE_ORDER[b.WAVE]||waveRank(b.WAVE); return wa-wb||String(a.destination_name||"").localeCompare(String(b.destination_name||"")); });
+      if(countEl){ const qty=list.reduce((a,s)=>a+(Number(s.request_quantity||0)||0),0); countEl.innerText=`${list.length.toLocaleString("id-ID")} SO · ${qty.toLocaleString("id-ID")} qty`; }
+      if(!list.length){ tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:18px">Tidak ada SO sesuai filter.</td></tr>'; return; }
+      tbody.innerHTML=list.map(s=>{ const w=s.WAVE||getWave(s.destination_name); const zone=s.picking_zone||"-"; return `<tr><td class="mono">${esc(s.so_number||"-")}</td><td style="font-weight:600">${esc(s.destination_name||"-")}</td><td>${waveBadge(w)}</td><td><span class="badge zone-b" style="font-size:9px">${esc(zone)}</span></td><td><span class="badge ${statusClass(s.status)}">${esc(s.status||"NEW")}</span></td><td class="mono" style="text-align:right;font-weight:800">${Number(s.request_quantity||0).toLocaleString("id-ID")}</td></tr>`; }).join("");
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  THEME
+    // ═══════════════════════════════════════════════════════
+    function toggleTheme(){
+      document.body.classList.toggle("dark");
+      const dark=document.body.classList.contains("dark");
+      localStorage.setItem("pm-pgs-theme",dark?"dark":"light");
+      document.getElementById("theme-btn").textContent=dark?"☀️":"🌙";
+      // Re-render charts with correct colors
+      if(soData.length) renderDashboard();
+    }
+    function applySavedTheme(){ if(localStorage.getItem("pm-pgs-theme")==="dark"){ document.body.classList.add("dark"); document.getElementById("theme-btn").textContent="☀️"; } }
+
+    // ═══════════════════════════════════════════════════════
+    //  LOG
+    // ═══════════════════════════════════════════════════════
+    function addLog(message,type="info"){
+      const box=document.getElementById("live-log"); if(!box) return;
+      const time=new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      const line=document.createElement("div"); line.className="tline "+type; line.textContent="["+time+"] "+message;
+      box.appendChild(line);
+      while(box.children.length>60) box.removeChild(box.firstChild);
+      box.scrollTop=box.scrollHeight;
+      const cnt=document.getElementById("log-count"); if(cnt) cnt.textContent=box.children.length+" logs";
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  KEYBOARD SHORTCUTS
+    // ═══════════════════════════════════════════════════════
+    function initKeyboardShortcuts(){
+      document.addEventListener("keydown",e=>{
+        if(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"||e.target.tagName==="SELECT") return;
+        if(e.key==="r"||e.key==="R"){ e.preventDefault(); refreshData(); }
+        if(e.key==="1"){ e.preventDefault(); document.querySelector('.nav-btn:nth-child(1)').click(); }
+        if(e.key==="2"){ e.preventDefault(); document.querySelector('.nav-btn:nth-child(2)').click(); }
+        if(e.key==="3"){ e.preventDefault(); document.querySelector('.nav-btn:nth-child(3)').click(); }
+        if(e.key==="Escape"){ closeModal(); closePickerProgressModal(); closeZoneDetailModal(); }
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════
+    //  EVENT DELEGATION
+    // ═══════════════════════════════════════════════════════
+    document.addEventListener("click",function(ev){
+      const btn=ev.target&&ev.target.closest?ev.target.closest(".pp-detail-btn"):null;
+      if(!btn) return;
+      ev.preventDefault(); ev.stopPropagation();
+      const key=btn.getAttribute("data-picker-key")||"";
+      showPickerProgressDetail(key);
+    });
+
+    // Close modals on backdrop click
+    document.addEventListener("click",function(ev){
+      if(ev.target.id==="picker-progress-modal") closePickerProgressModal();
+    });
+
+    // ═══════════════════════════════════════════════════════
+    //  INIT
+    // ═══════════════════════════════════════════════════════
+    document.addEventListener("DOMContentLoaded",()=>{
+      applySavedTheme();
+      initKeyboardShortcuts();
+
+      const btnAdd=document.getElementById("btn-add-picker");
+      if(btnAdd) btnAdd.addEventListener("click",addPicker);
+
+      const pi=document.getElementById("mp-inp");
+      if(pi){
+        pi.addEventListener("paste",handlePickerPaste);
+        pi.addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); addPicker(); } });
+      }
+
+      if(isPreviewSandbox()){
+        setPreviewModeUI();
+        addLog("Preview mode: GAS sync disabled. Demo dengan data lokal.","warn");
+      } else {
+        loadStaff();
+        loadData();
+        setInterval(loadData,10*60*1000);
+      }
+
+      addLog("Playmaker PGS v2 ready · Shortcuts: R=refresh, 1/2/3=tab, Esc=close modal","info");
+    });
+
+    // Expose globals
+    window.filterPickerSummary=filterPickerSummary;
+    window.renderPickerProgressModalRows=renderPickerProgressModalRows;
+    window.resetPickerProgressModalFilter=resetPickerProgressModalFilter;
+    window.showPickerProgressDetail=showPickerProgressDetail;
+    window.closePickerProgressModal=closePickerProgressModal;
+    window.exportPickerDetailCSV=exportPickerDetailCSV;
+    </script>
+  </body>
+</html>
